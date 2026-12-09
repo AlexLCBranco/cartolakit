@@ -1,0 +1,69 @@
+// CT-13: the coach's card. A coach scores from his whole club and the result (RULES.md, "The coach"), so choosing a
+// coach is choosing a club and a result: the card says which club, against whom, where, and each club's place in
+// the table. The rule is one tap away, in plain words, with its numbers read from the rules file (CT-2).
+import { useState } from 'react';
+import rules from '../rules/cartola-rules.json';
+import type { Copy, Player } from './data/copy';
+
+const DIVISOR: number = rules.coach.pointsDivisor;
+const WIN_BONUS: number = rules.coach.winBonus;
+
+export interface CoachGame {
+  club: string;
+  clubPos: number | null;
+  opponent: string;
+  opponentPos: number | null;
+  home: boolean;
+  valid: boolean;
+}
+
+/** The coach's club and its game in the round, or null when the club has no game. */
+export function coachGame(copy: Pick<Copy, 'games' | 'clubs'>, club: number): CoachGame | null {
+  const g = copy.games.find((x) => x.home === club || x.away === club);
+  if (!g) return null;
+  const home = g.home === club;
+  const abbr = (id: number) => copy.clubs[id]?.abbr ?? '?';
+  return { club: abbr(club), clubPos: home ? g.homePos : g.awayPos, opponent: abbr(home ? g.away : g.home), opponentPos: home ? g.awayPos : g.homePos, home, valid: g.valid };
+}
+
+const place = (n: number | null) => (n === null ? '' : ` (${n}º)`);
+
+/** "FLA (1º) joga em casa contra VAS (17º)". */
+export const coachGameText = (g: CoachGame) => `${g.club}${place(g.clubPos)} joga ${g.home ? 'em casa' : 'fora'} contra ${g.opponent}${place(g.opponentPos)}`;
+
+/** The coach's rule in plain Portuguese: what a 5-year-old reads when he taps "Como ele pontua?". */
+export const COACH_RULE: readonly string[] = [
+  'O técnico ganha pontos pelo time dele inteiro.',
+  `Somamos os pontos de todos os jogadores do clube que jogaram. Depois dividimos por ${DIVISOR}.`,
+  `Se o clube ganhar o jogo, o técnico ganha mais ${WIN_BONUS} ${WIN_BONUS === 1 ? 'ponto' : 'pontos'}.`,
+  `Um exemplo de conta: os jogadores fizeram ${DIVISOR * 4} pontos juntos. ${DIVISOR * 4} ÷ ${DIVISOR} = 4. O clube ganhou: 4 + ${WIN_BONUS} = ${4 + WIN_BONUS} pontos.`,
+  'Então escolher o técnico é escolher um clube que vai jogar bem e ganhar.',
+];
+
+export function CoachLine({ p, copy }: { p: Player; copy: Copy }) {
+  const [open, setOpen] = useState(false);
+  const g = coachGame(copy, p.club);
+  return (
+    <div className="coach" data-testid="coach">
+      <p className="coach__game" data-testid="coach-game">
+        {g ? coachGameText(g) : <span className="muted">O clube dele não joga nesta rodada.</span>}
+        {g && !g.valid && <span className="muted"> · não conta</span>}
+      </p>
+      <button
+        type="button"
+        className="coach__rule-button"
+        aria-expanded={open}
+        title="Mostra, com palavras simples, como o técnico ganha pontos."
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {open ? 'Fechar' : 'Como ele pontua?'}
+      </button>
+      {open && (
+        <div className="coach__rule" data-testid="coach-rule" onPointerDown={(e) => e.stopPropagation()}>
+          {COACH_RULE.map((line) => <p key={line}>{line}</p>)}
+        </div>
+      )}
+    </div>
+  );
+}

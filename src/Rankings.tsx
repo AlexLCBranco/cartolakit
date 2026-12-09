@@ -17,6 +17,8 @@ import { NoteArea, NoteButton } from './NoteBox';
 import { TRUST_HELP, TRUST_WORD, useTrust, type Trust } from './trust';
 import { nextGame, num2 } from './players';
 import { useInTeam } from './Pitch';
+import { CoachLine } from './Coach';
+import { isCoach } from './team';
 import { movePlayer, removePlayer, startersIn, startWithSuggested, suggested, type Formation, type ListKind } from './ranking-rules';
 
 interface Props {
@@ -242,6 +244,7 @@ function TrustTag({ level, onCycle, compact = false }: { level: Trust | undefine
 export function PlayerNumbers({ p, copy }: { p: Player; copy: Copy }) {
   const g = nextGame(copy, p.club);
   const opp = g ? copy.clubs[g.opponent]?.abbr ?? '?' : '';
+  const coach = isCoach(copy.positions, p.position);
   return (
     <>
       <dl className="card__stats">
@@ -250,8 +253,9 @@ export function PlayerNumbers({ p, copy }: { p: Player; copy: Copy }) {
         <div><dt title="Em quantos jogos ele entrou">Jogos</dt><dd>{p.games}</dd></div>
         <div><dt title="Quantos pontos ele fez no último jogo">Última</dt><dd>{num2(p.lastScore)}</dd></div>
       </dl>
+      {coach && <CoachLine p={p} copy={copy} />}
       <div className="card__game">
-        {g ? (
+        {coach ? <span /> : g ? (
           <span>
             {g.home ? 'Em casa' : 'Fora'}, contra {opp}{g.opponentPos === null ? '' : ` (${g.opponentPos}º)`}
             {!g.valid && <span className="muted"> · não conta</span>}

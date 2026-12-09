@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-13 — The coach card (v0.9.0)
+  A coach's card says his club and its place in the table, whom it plays and where ("FLA (1º) joga em casa contra VAS (17º)"), and "Como ele pontua?" opens the rule in plain words with a worked example.
 - CT-10 — Your team on a pitch, live as you pick (v0.8.0)
   Beside the rankings a pitch shows your team: click a card (or its "+ Time") and he takes a free place of his position, click him on the pitch and he leaves; the formation switch, what you have to spend (typed by you, 100 to start), the C for captain, trust colours and "Escalação antes" are on it, and "Ver campo grande" shows it full screen.
 - CT-9 — Notes: Pre / Live / Post on every card, and a notepad to yourself (v0.7.0)

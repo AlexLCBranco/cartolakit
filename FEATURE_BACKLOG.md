@@ -34,16 +34,6 @@ From the owner, 2026-12-09: "i had a rl power rankings to decide how to use that
 - Any position is allowed.
 - Tests: usable / not usable follows the team; the same card edited in one list changes in the other.
 
-### CT-13 — The coach card
-**In short:** A coach's card shows what his score depends on: his club, the opponent, home or away, and whether the club is expected to win.
-**Batch:** D
-
-From the owner, 2026-12-09: "about the coach they get one or two points if the team wins". The coach scores from his whole club's players and the result (CT-2), so choosing a coach is choosing a club and a result.
-- The card shows: club, opponent with league position, home or away, and the club's recent average player score if CT-1 says the data allows it.
-- The win odds for that game show here once CT-28 exists.
-- The rule itself is one tap away in plain Portuguese, from `RULES.md` (CLAUDE.md, "A 5-year-old must understand it").
-- Tests: the card names the right opponent and home / away.
-
 ### CT-14 — Side panel with the league table
 **In short:** A panel that slides in with the full league table and can be pinned open; the opponent's place in the table already shows beside every club name.
 **Batch:** E
