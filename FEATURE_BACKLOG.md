@@ -9,31 +9,6 @@ Launch line: the Brasileirão starts on 2027-01-27. Batches A to G should be liv
 
 ## Ready
 
-### CT-1 — Check what Cartola's data gives us, and keep a copy of 2026
-**In short:** Nothing changes on screen: a written answer to "can we read Cartola's data, and what is in it", plus a saved copy of the 2026 season before it is wiped.
-**Batch:** A
-
-From the owner, 2026-12-09: "lets plan out that cartola helper man it starts on january 27th this is designed for the public not necessarily me". Claude chat could not reach Cartola's data (blocked from there), so every item below rests on this check. Run it from the owner's PC.
-- Call Cartola's unofficial public data with no login. Base `https://api.cartola.globo.com`; these paths are from Claude chat's memory and may be wrong, find the right ones: `/mercado/status`, `/atletas/mercado`, `/partidas`, `/clubes`, `/atletas/pontuados`, `/mercado/destaques`, `/time/id/<id>`. A few dozen requests in all, not more.
-- Write `DATA.md`. For each question: yes / no / partly, the address used, and one real example.
-  1. Is the data reachable today, and does it still hold the 2026 season?
-  2. Players: price, average, games played, last score, position, club, status (probable / doubt / out)? Is "minimum to valorize" in the data? (Chapeleiro lists it under "Cartola's numbers", so it may be.)
-  3. Fixtures: kickoff time, stadium, each club's league position, which games count for the round?
-  4. Standings: in the data, or must the app compute them from results?
-  5. Most selected players: is there a feed, and can it be read while the market is open?
-  6. Any team's lineup once the market has closed, with no login: starters, bench, captain, luxury reserve, per round? How is a team found (search by name)?
-  7. Final score per player per round, and whether a bench swap happened in a team.
-  8. Does a player's status change in the last hour before kickoff, when clubs post lineups? If the off-season cannot show it, say so: it is rechecked in round 1.
-  9. Any limit on calls? (The browser must never call Cartola directly: CLAUDE.md, "Cartola's data".)
-- Save every response used under `fixtures/2026/` (tests run on these files, never on live data). If 2026 is still served, save the whole season: every round's player scores and fixtures. What is not saved now is gone when the 2027 market opens.
-- Also answer in `DATA.md`, by reading the owner's other repos on GitHub (read only, change nothing there):
-  - footykit: where do its matches come from? Does that source cover Brazilian clubs in every competition (Brasileirão, Copa do Brasil, Libertadores, Sul-Americana, state leagues), the Brasileirão table and stadiums? Can cartolakit use it too (CT-17, CT-14, CT-16)?
-  - boardkit: can its lists-and-cards drag and drop be reused here, or is a fresh build in the same style simpler (CT-6)?
-  - calendarkit and footykit: where is the Slate's PRE / LIVE / POST notes code (CT-9 copies its behaviour)?
-  - Which stack do footykit and calendarkit use (CT-3 uses the same), and where do the owner's apps save data today? Does any of them have sign-in (CT-22)?
-- If Cartola's data cannot be reached at all: stop, say so in the first line of the report, and build nothing else.
-- Tests: none (no app code). The report gives the nine answers in one line each.
-
 ### CT-2 — The rules, written down from Cartola's own pages
 **In short:** Nothing changes on screen: one file with every Cartola rule the app must obey, each with its source, for the owner to check once.
 **Batch:** A
