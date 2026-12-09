@@ -29,6 +29,7 @@ From the owner, 2026-12-09: "im not looking to substitute the website completely
 ### CT-4 — The round's games, always on screen
 **In short:** A thin strip across the top shows the round's ten games at all times, with kickoff, each club's place in the table, and a mark on the games whose lineups come out before the market closes.
 **Batch:** B
+Blocked: Cartola closes the market 1 minute before the round's first game (RULES.md; 2026 data: rounds 1, 2 and 38), so no counted game kicks off before or at the close and the mark would never show. Should the mark go on the games whose lineup is out before the close, that is, the games that kick off up to 1 hour after the close ("lineups are released one hour ish before the game starts")? Or another window?
 
 From the owner, 2026-12-09: "i would have a better version of the slate always on the screen so im always looking at it"; "the first games of the round have lineups guaranteed cause lineups are released one hour ish before the game starts".
 - One compact chip per game: home × away (home on the left), day and time, each club's league position.
@@ -41,6 +42,7 @@ From the owner, 2026-12-09: "i would have a better version of the slate always o
 ### CT-5 — Player browser with a star
 **In short:** A fast list of every player where one click on a star sends him to your notable players and another sends him straight into a ranking.
 **Batch:** B
+Blocked: waits for cartolakit CT-4
 
 From the owner, 2026-12-09: "notable players power rankings that i guess the user would select by favoriting players while scrolling through them in a cartola similar player selecting interface or something better that u could come up with".
 - Opens from any ranking or the watchlist and stays open: starring ten players in a row never closes it.
