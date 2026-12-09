@@ -34,16 +34,6 @@ From the owner, 2026-12-09: "i had a rl power rankings to decide how to use that
 - Any position is allowed.
 - Tests: usable / not usable follows the team; the same card edited in one list changes in the other.
 
-### CT-16 — Stadium and weather on each game
-**In short:** Opening a game on the strip shows where it is played and the forecast for kickoff.
-**Batch:** E
-
-From the owner, 2026-12-09: "with extra information like stadium and weather and ref but ref isnt as important as it used to be" (the referee is I-2).
-- Stadium: from Cartola's fixtures or footykit's source (CT-1).
-- Weather: Open-Meteo has a free forecast with no key (from Claude chat's memory). First read its terms for a public site that will earn money one day (PROJECT.md, "Money"): if that is not allowed on the free plan, ship the stadium only, say so in the report and add the weather to `IDEAS.md`. Forecast only for games within the days the forecast covers; before that, show nothing.
-- The forecast is fetched by our server on a timer, like Cartola's data.
-- Tests: a game far away shows no forecast; the weather call is never made from the browser.
-
 ### CT-17 — Team window: has this club been playing, and what comes next
 **In short:** Clicking a club shows its last and next games in every competition, with how many days of rest it has.
 **Batch:** E

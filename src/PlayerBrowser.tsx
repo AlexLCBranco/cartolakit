@@ -5,6 +5,7 @@ import type { Copy, Player } from './data/copy';
 import { useClubLit } from './highlight';
 import { whereIs, type Lists, type Where } from './lists';
 import { filterPlayers, nextGame, num2, type Filters, type SortKey } from './players';
+import { stadiumText } from './games';
 
 interface Props {
   copy: Copy;
@@ -36,6 +37,7 @@ export function PlayerBrowser({ copy, lists, filters, onFilters, onStar, onRank,
   const clubs = Object.values(copy.clubs).sort((a, b) => a.abbr.localeCompare(b.abbr, 'pt-BR'));
   const statuses = Object.entries(copy.statuses).sort(([, a], [, b]) => a.localeCompare(b, 'pt-BR'));
   const gamePicked = filters.clubs.length === 2;
+  const pickedGame = gamePicked ? copy.games.find((g) => filters.clubs.includes(g.home) && filters.clubs.includes(g.away)) : undefined;
   const abbr = (id: number) => copy.clubs[id]?.abbr ?? '?';
 
   return (
@@ -55,6 +57,7 @@ export function PlayerBrowser({ copy, lists, filters, onFilters, onStar, onRank,
         {gamePicked ? (
           <span className="chip" data-testid="game-filter">
             Só o jogo {abbr(filters.clubs[0] ?? 0)} × {abbr(filters.clubs[1] ?? 0)}
+            {pickedGame && <span className="chip__where" data-testid="game-where">{stadiumText(pickedGame)}</span>}
             <button type="button" onClick={() => set({ clubs: [] })} title="Mostrar os jogadores de todos os times de novo">Ver todos os times</button>
           </span>
         ) : (

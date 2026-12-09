@@ -30,6 +30,9 @@ export function countdownText(marketClose: string | null, now: number): string {
   return `O mercado fecha em ${parts.filter(Boolean).join(' e ')}.`;
 }
 
+/** CT-16: where the game is played, from Cartola's fixtures ("local"). */
+export const stadiumText = (game: Pick<Game, 'stadium'>) => (game.stadium ? `No ${game.stadium}` : 'O Cartola ainda não disse o estádio.');
+
 const day = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'short', day: '2-digit', month: '2-digit' });
 const time = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 

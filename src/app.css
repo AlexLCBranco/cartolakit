@@ -343,3 +343,5 @@ button.slot__swap { font-size: 0.6rem; padding: 0 0.25rem; line-height: 1.3; mar
 .lineups__players { list-style: none; padding: 0; margin: 0.5rem 0; display: flex; flex-direction: column; gap: 0.25rem; }
 .lineups__players label { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; }
 .lineups__count { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.lineups__where { margin: 0.3rem 0 0; font-size: 0.9rem; }
+.chip__where { color: var(--muted); margin-left: 0.4rem; }

@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-16 — Stadium and weather on each game (stadium only) (v0.13.0)
+  Opening a game (or its box) says where it is played, "No Maracanã"; the weather was left out because Open-Meteo's free plan does not allow a site that will earn money (I-7).
 - CT-15 — Who is confirmed to start (v0.12.0)
   Every game on the strip has a button that opens both clubs' X profiles and, for the games whose lineup comes out before the close, your listed players of each club to tick; anyone not ticked gets "Não está na escalação" on his card and on the pitch, with "Trocar por …" offering the next out.
 - CT-14 — Side panel with the league table (v0.11.0)

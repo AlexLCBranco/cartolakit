@@ -2,7 +2,7 @@
 // on X (where it posts the lineup) and the user's ranked and notable players of that club, to tick who starts.
 import { createContext, useContext, useEffect, useRef } from 'react';
 import type { Copy, Game, Player } from './data/copy';
-import { lineupBeforeClose } from './games';
+import { kickoffText, lineupBeforeClose, stadiumText } from './games';
 import type { Lists } from './lists';
 import { clubChecked, listedOf, xProfile, type Starts } from './starts';
 
@@ -53,6 +53,7 @@ export function LineupCheck({ copy, game, lists, starts, onTick, onClose }: Prop
         <h2>Quem joga: {name(game.home)} × {name(game.away)}</h2>
         <button type="button" onClick={onClose}>Fechar</button>
       </div>
+      <p className="lineups__where" data-testid="game-where">{stadiumText(game)} · {kickoffText(game.kickoff)}</p>
       {ask ? (
         <p className="lineups__help">
           Os times mostram a escalação no X mais ou menos 1 hora antes do jogo. Abra o perfil do time, veja a foto da escalação e marque aqui quem vai começar jogando.
