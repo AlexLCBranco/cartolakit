@@ -57,6 +57,19 @@ It is not a replacement for Cartola's site or app. The team is still sent in Car
   not allow commercial use (ads or a paid plan would need the paid one). A public site also needs a domain.
 - Odds are the one input that is not free by default (CT-28).
 
+## Money (owner, 2026-12-09)
+
+The owner expects to make money from this site eventually ("this is meant for the public so i would expect to
+eventually make money from this"). How (ads, a paid plan, sponsors) is not decided. What it means for the build:
+- Hosting: Vercel's free plan does not allow commercial use. Before the site earns anything it needs a paid plan or
+  another host. Decide this before the app skeleton (CT-3) picks where it runs.
+- Free data plans: a "free" plan for odds or weather often excludes sites that earn money. CT-16 and CT-28 must read
+  the terms for a commercial site, not only a public one.
+- Sign-in (CT-22) is what a paid plan would hang on later, so accounts are not optional in the long run.
+- The ranking board and share links stay free: creators using them is how the site gets users.
+- Earning money from Cartola's unofficial data and name raises the risk already noted above. Other apps charge
+  (Capitão Cartoleiro, Cartomante), so it is done, but nobody checked it with a lawyer.
+
 ## What Claude chat could not verify (CT-1 and CT-2 answer these)
 
 - Whether Cartola's data is reachable and what exactly it holds (blocked from chat).
