@@ -87,7 +87,8 @@ From the owner, 2026-12-09: "4th tab was the most selected players which were sc
 ### CT-27 — Teams you follow
 **In short:** You keep a list of other people's teams, friends, rivals, well-known players, and each round's archive saves what they picked and scored.
 **Batch:** H
-Blocked: how should a followed team's lineup reach the site? The lineups are public (DATA.md, question 6), but the site is plain files that a GitHub timer refreshes every 3 hours, and each visitor's followed teams are kept only in their own browser. So the timer cannot know which teams to copy, and the browser may not call Cartola. One way: add server code on Cloudflare that asks Cartola for a team once per round and keeps the answer, but each name search would then be a call to Globo made by a visitor. The other way: wait for accounts, so the timer can read every followed team from Supabase. Which one? waits for cartolakit CT-22
+Blocked: waits for cartolakit CT-22
+**Answered (2026-12-09):** How should a followed team's lineup reach the site: server code on Cloudflare that asks Cartola (each name search a Globo call made by a visitor), or wait for accounts so the timer reads every followed team from Supabase? → Wait for accounts.
 
 From the owner, 2026-12-09: "5th tab was screenshots of teams that i thot were relevant so the main cartola players my friends and whoever i was directly competing against".
 - Add a team by searching its name (if CT-1, question 6, found a public search and lineups with no login). After the market closes, each followed team's lineup, captain, bench and score is saved into the round's archive.
