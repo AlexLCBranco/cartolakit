@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-4 — The round's games, always on screen (v0.2.0)
+  A strip on top shows the round's ten games with day, time and each club's place, marks the games that start up to 1 hour after the market closes, labels the games that do not count, and counts down to the close.
 - CT-3 — The site's skeleton: Portuguese, one screen, a timed copy of Cartola's data (v0.1.0)
   The main screen opens in Portuguese with labelled places for the games, the six lists, the team and the notes, read from our own copy of Cartola's data; it goes online once you do the steps in `SETUP.md`.
 - CT-2 — The rules, written down from Cartola's own pages (no app version yet)
@@ -14,4 +16,4 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ### Internal
 
-- Backlog notes: CT-4 blocked (the lineup mark's rule), CT-5 waits for CT-4
+- Backlog notes: CT-4 blocked then answered (lineup mark: up to 1 hour after the close), CT-5 unblocked

@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch B: CT-4
+
+- Built CT-4 (v0.2.0): the strip of the round's ten games (home on the left, day and time in Brasília, each club's place in the table), the "Escalação antes do fechamento" mark on games that start up to 1 hour after the close (your answer), "Não conta na rodada" on games that do not count, and a countdown to the close.
+- Pointing at a game lights its two clubs; the cards that light up come with CT-5, CT-6, CT-7 and CT-10, and clicking a game to filter the player browser comes with CT-5.
+- Cartola's club data has no full club name ("FLA" in every name field), so the strip shows the 3-letter code everywhere.
+- CT-5 is unblocked but not built: this session stopped at half its context (batch rule). Next "next batch" builds it.
+- Ideas added: none. Nothing to test by hand.
+- Still waiting: the Cloudflare steps in `SETUP.md`; no live version to check until then.
+- Batches still waiting: B (CT-5), C, D, E, F, G, H.
+
 ## 2026-12-09 — Batch B: CT-3
 
 - Built CT-3 (v0.1.0): the main screen in Portuguese with labelled places for the games, the six lists, the team, the notes and a side panel that opens and pins; a "não oficial" line; a plain message when our copy of Cartola's data is old or cannot load. 14 unit and 6 browser tests pass, all on the saved 2026 files.

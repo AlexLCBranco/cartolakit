@@ -10,6 +10,7 @@ export const STALE_AFTER_MS = 7 * 60 * 60 * 1000;
 /** The time the 2026 fixtures were saved (DATA.md): the copy built from them says this; tests set their clock against it. */
 export const FIXTURE_COPIED_AT = new Date('2026-12-09T12:00:00Z');
 
+/** `name`: Cartola's own (in 2026 it is the 3-letter code too, "FLA": its club data has no full name). */
 export interface Club { id: number; name: string; abbr: string; crest: string }
 export interface Game {
   id: number;

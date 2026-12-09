@@ -9,6 +9,8 @@ import { whenText } from './format';
 import { load, save } from './storage';
 import { SiteVersion } from './SiteVersion';
 import { BUILD_INFO } from './build-info';
+import { GamesStrip } from './GamesStrip';
+import { LitClubsContext } from './highlight';
 
 type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; copy: Copy };
 
@@ -22,11 +24,12 @@ export function App() {
       .catch(() => setState({ kind: 'failed' }));
   }, []);
   useEffect(fetchCopy, [fetchCopy]);
+  const now = useNow(1000);
 
   return (
     <>
       {state.kind === 'ready' ? (
-        <Board copy={state.copy} now={Date.now()} />
+        <Board copy={state.copy} now={now} />
       ) : (
         <div className="center-message" role={state.kind === 'failed' ? 'alert' : 'status'}>
           {state.kind === 'loading' ? (
@@ -45,6 +48,16 @@ export function App() {
   );
 }
 
+/** The time now, ticking every `ms` (the countdown to the market's close). */
+function useNow(ms: number) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(id);
+  }, [ms]);
+  return now;
+}
+
 interface Panel { open: boolean; pinned: boolean }
 
 export function Board({ copy, now }: { copy: Copy; now: number }) {
@@ -60,14 +73,13 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
   const stale = isStale(copy, now);
   const positions = Object.entries(copy.positions).sort(([a], [b]) => Number(a) - Number(b));
   const panelShown = panel.open || panel.pinned;
+  const [lit, setLit] = useState<ReadonlySet<number>>(() => new Set());
 
   return (
-    <div className={`board${panel.pinned ? ' board--pinned' : ''}`}>
+    <LitClubsContext.Provider value={lit}>
+    <div className={`board${panel.pinned ? ' board--pinned' : ''}`} data-lit-clubs={[...lit].join(' ')}>
       <header className="top">
-        <section className="games-strip" aria-label="Jogos da rodada">
-          <h2>Jogos da {copy.roundName}</h2>
-          <p className="placeholder">Aqui vão aparecer os jogos da rodada.</p>
-        </section>
+        <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} />
         <button type="button" className="panel-toggle" aria-expanded={panelShown} onClick={() => changePanel({ ...panel, open: !panelShown, pinned: panelShown ? false : panel.pinned })}>
           {panelShown ? 'Fechar tabela' : 'Tabela'}
         </button>
@@ -133,5 +145,6 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         <span>Dados do Cartola copiados em {whenText(copy.copiedAt)}.</span>
       </footer>
     </div>
+    </LitClubsContext.Provider>
   );
 }
