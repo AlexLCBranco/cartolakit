@@ -13,6 +13,10 @@ export interface Team {
   captain: number | null;
   /** What the user has to spend, in cartoletas. */
   budget: number;
+  /** CT-11: the reserves (player ids, one per position). Missing on teams saved before the bench. */
+  bench?: number[];
+  /** CT-11: the bench player marked as the luxury reserve. */
+  luxury?: number | null;
 }
 
 export const TEAM_KEY = 'team:v1';
@@ -43,7 +47,10 @@ export function addPlayer(team: Team, p: Pick<Player, 'id' | 'position'>, byId: 
   const places = placesFor(formationById(team.formation), positions, p.position);
   const taken = team.players.filter((id) => byId.get(id)?.position === p.position).length;
   if (taken >= places) return { team, full: true };
-  return { team: { ...team, players: [...team.players, p.id] }, full: false };
+  // CT-11: a reserve put on the pitch leaves the bench.
+  const onBench = team.bench?.includes(p.id) ?? false;
+  const bench = onBench ? { bench: team.bench!.filter((x) => x !== p.id), luxury: team.luxury === p.id ? null : team.luxury ?? null } : {};
+  return { team: { ...team, ...bench, players: [...team.players, p.id] }, full: false };
 }
 
 export function removeFromTeam(team: Team, id: number): Team {

@@ -446,3 +446,40 @@ span.slot__captain {
   font-size: 0.65rem; font-weight: 700; background: var(--accent); color: #1a1205;
 }
 .pitch--big span.slot__captain { width: 1.8rem; height: 1.8rem; font-size: 1rem; }
+
+/* CT-11: the bench */
+.bench { position: relative; margin-top: 0.4rem; border-top: 1px solid var(--line); padding-top: 0.3rem; }
+.bench__title { margin: 0; font-size: 0.85rem; }
+.bench__help { margin: 0.1rem 0 0.25rem; font-size: 0.7rem; color: var(--muted); }
+.bench__places { display: flex; gap: 0.3rem; }
+.bench__place {
+  position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 0.05rem;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 0.15rem 0.2rem; font-size: 0.7rem;
+}
+.bench__place--empty { border-style: dashed; justify-content: center; color: var(--muted); }
+.bench__place--empty button { font-size: 0.7rem; padding: 0.1rem 0.3rem; background: none; border: none; color: var(--muted); width: 100%; }
+.bench__place--bad { border-color: #e06c6c; background: #3a1616; }
+.bench__place--luxury { box-shadow: 0 0 0 2px #b48cf2; }
+.bench__pos { font-size: 0.6rem; color: var(--muted); }
+.bench__name { font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bench__meta { font-size: 0.62rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bench__reason { font-size: 0.66rem; color: #ffb3b3; line-height: 1.25; }
+.bench__bad-tag { font-size: 0.6rem; font-weight: 700; color: #ffb3b3; }
+.bench__bad-note { margin: 0.25rem 0 0; font-size: 0.72rem; color: #ffb3b3; }
+.bench__buttons { display: flex; gap: 0.2rem; }
+.bench__buttons button { font-size: 0.6rem; padding: 0 0.3rem; line-height: 1.3; }
+.bench__luxury { font-weight: 700; font-size: 0.6rem; }
+.bench__luxury--on { background: #b48cf2; color: #170d26; border-color: #b48cf2; border-radius: 4px; padding: 0 0.25rem; }
+.bench__chooser {
+  position: absolute; bottom: 100%; left: 0; right: 0; z-index: 20; max-height: 22rem; overflow: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.bench__chooser-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.3rem; font-size: 0.85rem; }
+.bench__options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.bench__option { display: flex; align-items: baseline; gap: 0.4rem; width: 100%; text-align: left; font-size: 0.78rem; }
+.bench__option:disabled { opacity: 0.45; cursor: not-allowed; }
+.bench__option-rank { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bench__options .bench__reason { display: block; padding: 0 0 0.2rem 1.4rem; }
+.pitch-big__bench .bench { font-size: 1rem; }
+.pitch-big__bench .bench__place { font-size: 1rem; padding: 0.4rem; }
+.pitch-big__bench .bench__title { font-size: 1.1rem; }

@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-11 — The bench, with the price rule checked for you (v0.20.0)
+  Under the pitch, "Banco de reservas" has one place per position of the formation; a click lists that position's ranking with the too dear players greyed and the reason in words, a reserve who becomes too dear after a starter change turns red, and "RL" marks the luxury reserve.
 - CT-24 — Made to be shown on video (v0.19.0)
   "Modo apresentação" makes the cards and the team bigger, hides every button that changes something, and puts the site's name and address on the board and on the big pitch.
 - The games' "Escalação antes" tag stays on one line, so a wider font no longer hides a notable player (v0.18.1)

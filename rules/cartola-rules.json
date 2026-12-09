@@ -18,7 +18,12 @@
     "coachReserve": false,
     "entersOnlyIfStarterDidNotPlay": true,
     "reserveMustScoreAboveZero": true,
-    "priceRule": null
+    "priceRule": {
+      "reserveMaxPrice": "cheapestStarterOfSamePosition",
+      "samePriceAllowed": true,
+      "appliesToLuxuryReserve": true,
+      "source": "owner, 2026-12-09"
+    }
   },
   "luxuryReserve": {
     "count": 1,

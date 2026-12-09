@@ -10,6 +10,8 @@ import { formationById, FORMATIONS } from './ranking-rules';
 import { TRUST_WORD, useTrust } from './trust';
 import { NotStartingFlag, useStarts } from './Lineups';
 import { Brand, usePresent } from './present';
+import { Bench } from './BenchView';
+import type { Lists } from './lists';
 import { CAPTAIN_MULTIPLIER, isCoach, money, parseBudget, placesFor, STARTING_BUDGET, type Team } from './team';
 
 /** What the lists need to know about the team: who is on it, and the click that adds or takes off. */
@@ -28,6 +30,11 @@ interface Props {
   onCaptain: (p: Player) => void;
   onFormation: (id: number) => void;
   onBudget: (budget: number) => void;
+  /** CT-11: the bench is chosen from the user's rankings. */
+  lists: Lists;
+  onBenchPut: (p: Player) => void;
+  onBenchRemove: (id: number) => void;
+  onLuxury: (id: number) => void;
   /** CT-18: the round is frozen: the team is shown as it was at the close, and nothing on it can change. */
   readOnly?: boolean;
 }
@@ -62,6 +69,7 @@ export function Pitch(props: Props) {
       <Money key={m.budget} price={m.price} budget={m.budget} left={m.left} over={m.over} onBudget={onBudget} readOnly={props.readOnly} present={present} />
       {message && <p className="team__message" role="status" data-testid="team-message">{message}</p>}
       <Field {...props} />
+      <Bench copy={copy} team={team} lists={props.lists} readOnly={props.readOnly || present} onPut={props.onBenchPut} onRemove={props.onBenchRemove} onLuxury={props.onLuxury} />
       {team.players.length === 0 && !props.readOnly && <p className="placeholder team__help">Clique num jogador das suas listas para pôr ele no campo.</p>}
       {big && (
         <div className="pitch-big" role="dialog" aria-modal="true" aria-label="Seu time no campo grande" data-testid="pitch-big">
@@ -72,6 +80,7 @@ export function Pitch(props: Props) {
           </div>
           <div className="pitch-big__brand"><Brand /></div>
           <Field {...props} big />
+          <div className="pitch-big__bench"><Bench copy={copy} team={team} lists={props.lists} readOnly onPut={props.onBenchPut} onRemove={props.onBenchRemove} onLuxury={props.onLuxury} /></div>
         </div>
       )}
     </section>

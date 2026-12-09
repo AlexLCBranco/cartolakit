@@ -22,6 +22,7 @@ import { cycleTrust, TrustContext } from './trust';
 import { formationById, startersIn } from './ranking-rules';
 import { Pitch, TeamContext } from './Pitch';
 import { CLOSED_PANEL, PANEL_KEY, PANEL_KEY_LETTER, SidePanel, type Panel } from './SidePanel';
+import { benchAfterFormation, putOnBench, removeFromBench, setLuxury } from './bench';
 import { addPlayer, changeFormation, removeFromTeam, setCaptain, swapPlayer, type Team } from './team';
 import { changeBoard, isFrozen, loadRounds, notesKeyOf, pastRounds, saveRounds, type RoundBoard, type Rounds } from './rounds';
 import { Archive, archiveRoute, FrozenNotice, PastRoundsButton } from './Archive';
@@ -201,9 +202,15 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
   const teamValue = { inTeam: new Set(team.players), toggle: toggleInTeam };
   const onFormation = (id: number) => {
     const r = changeFormation(team, id, byId, copy.positions);
-    keepTeam(r.team);
+    // CT-11: a reserve whose position has no place in the new formation leaves the bench too.
+    const b = benchAfterFormation(r.team, formationById(id), byId, copy.positions);
+    keepTeam(b.team);
     const name = formationById(id)?.name;
-    setTeamMessage(r.left.length === 0 ? null : r.left.length === 1 ? `${names(r.left)} saiu do time: não cabe no ${name}.` : `Saíram do time porque não cabem no ${name}: ${names(r.left)}.`);
+    const said = [
+      r.left.length === 0 ? null : r.left.length === 1 ? `${names(r.left)} saiu do time: não cabe no ${name}.` : `Saíram do time porque não cabem no ${name}: ${names(r.left)}.`,
+      b.left.length === 0 ? null : `Saiu do banco porque o ${name} não tem essa posição: ${names(b.left)}.`,
+    ].filter(Boolean);
+    setTeamMessage(said.length ? said.join(' ') : null);
   };
   const formation = formationById(team.formation);
   // CT-15: the user's ticks of who starts, for this round only.
@@ -284,6 +291,10 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
             onCaptain={(p) => keepTeam(setCaptain(team, p.id, p.position, copy.positions))}
             onFormation={onFormation}
             onBudget={(budget) => update((b) => ({ ...b, team: { ...b.team, budget } }))}
+            lists={lists}
+            onBenchPut={(p) => { if (!locked) { keepTeam(putOnBench(team, p, formation, byId, copy.positions)); setTeamMessage(null); } }}
+            onBenchRemove={(id) => { if (!locked) keepTeam(removeFromBench(team, id)); }}
+            onLuxury={(id) => { if (!locked) keepTeam(setLuxury(team, id)); }}
           />
           {!present && <Notepad store={notepad} slot={slot} />}
           {!present && <LessonsBox items={latestLessons} />}
