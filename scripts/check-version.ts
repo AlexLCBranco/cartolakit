@@ -10,6 +10,15 @@ const NO_BUMP = [/^(BUILT|FEATURE_BACKLOG|IDEAS|REPORTS|PROJECT|DATA|RULES|SETUP
 
 export const changesNeedBump = (files: string[]) => files.some((f) => !NO_BUMP.some((re) => re.test(f)));
 
+/** The version in a package.json read by `read`; 0.0.0 when there is none yet (the commit before the app existed). */
+export function versionOf(read: () => string): string {
+  try {
+    return (JSON.parse(read()) as { version: string }).version;
+  } catch {
+    return '0.0.0';
+  }
+}
+
 export function isBumped(before: string, after: string): boolean {
   const a = before.split('.').map(Number);
   const b = after.split('.').map(Number);
@@ -23,7 +32,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   // the repository's first commit has no parent to compare with
   try { git('rev-parse --verify --quiet HEAD~1'); } catch { console.log('check-version: first commit'); process.exit(0); }
   const files = git('diff --name-only HEAD~1 HEAD').split('\n').filter(Boolean);
-  const version = (ref: string) => (JSON.parse(git(`show ${ref}:package.json`)) as { version: string }).version;
+  const version = (ref: string) => versionOf(() => execSync(`git show ${ref}:package.json`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
   const [before, after] = [version('HEAD~1'), version('HEAD')];
   if (!changesNeedBump(files)) console.log(`check-version: no app change (${files.length} files), version ${after}`);
   else if (isBumped(before, after)) console.log(`check-version: ${before} → ${after}`);
