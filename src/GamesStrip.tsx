@@ -66,7 +66,7 @@ function GameChip({ game, copy, onPoint, onPick, starts, onLineups, onClub }: { 
       <RestLine copy={copy} game={game} />
       {early && (
         <div className="badge badge--early" title="Este jogo começa até 1 hora depois do mercado fechar. Os times mostram a escalação mais ou menos 1 hora antes do jogo. Então você vê quem joga antes de fechar o seu time.">
-          Escalação antes do fechamento
+          Escalação antes
         </div>
       )}
       <button

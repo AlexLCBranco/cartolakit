@@ -61,7 +61,7 @@ describe('the strip on the board', () => {
 
   it('marks exactly the games that kick off up to 1 hour after the close (round 38: all ten at 21:30, close 21:29)', () => {
     render(<Board copy={fixtureCopy()} now={now} />);
-    expect(screen.getAllByText('Escalação antes do fechamento')).toHaveLength(10);
+    expect(screen.getAllByText('Escalação antes')).toHaveLength(10);
   });
 
   it('marks only the early games when kickoffs are spread out', () => {
@@ -69,7 +69,7 @@ describe('the strip on the board', () => {
     copy.marketClose = '2026-12-03T00:29:00.000Z';
     copy.games = copy.games.map((g, i) => ({ ...g, kickoff: i < 3 ? '2026-12-02T21:30:00-03:00' : '2026-12-02T23:00:00-03:00' }));
     render(<Board copy={copy} now={now} />);
-    const marked = screen.getAllByTestId('game').filter((g) => within(g).queryByText('Escalação antes do fechamento'));
+    const marked = screen.getAllByTestId('game').filter((g) => within(g).queryByText('Escalação antes'));
     expect(marked.map((g) => g.textContent?.slice(0, 3))).toEqual(copy.games.slice(0, 3).map((g) => copy.clubs[g.home]!.abbr));
   });
 
@@ -78,7 +78,7 @@ describe('the strip on the board', () => {
     render(<Board copy={copy} now={now} />);
     const voided = screen.getAllByTestId('game').filter((g) => within(g).queryByText('Não conta na rodada'));
     expect(voided).toHaveLength(2);
-    for (const g of voided) expect(within(g).queryByText('Escalação antes do fechamento')).toBeNull();
+    for (const g of voided) expect(within(g).queryByText('Escalação antes')).toBeNull();
   });
 
   it('shows the countdown beside the strip', () => {

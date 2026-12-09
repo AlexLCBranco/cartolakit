@@ -9,7 +9,7 @@ test('ten games, all marked, the countdown ticking, and pointing lights a game\'
   await page.clock.install({ time: close - (2 * 60 * 60 * 1000 + 5 * 60 * 1000 + 30_000) });
   await page.goto('/');
   await expect(page.getByTestId('game')).toHaveCount(10);
-  await expect(page.getByText('Escalação antes do fechamento')).toHaveCount(10);
+  await expect(page.getByText('Escalação antes')).toHaveCount(10);
   await expect(page.getByTestId('countdown')).toHaveText('O mercado fecha em 2 horas e 5 minutos.');
   await page.clock.runFor(60 * 60 * 1000);
   await expect(page.getByTestId('countdown')).toHaveText('O mercado fecha em 1 hora e 5 minutos.');
@@ -66,4 +66,18 @@ test('CT-17: a club on a game opens its window: rest days, last five and next th
   await expect(page.getByRole('region', { name: 'Todos os jogadores' })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(win).toHaveCount(0);
+});
+
+// A wider font (Verdana on Windows, DejaVu Sans on Linux, as on CI) must not wrap a game's lines: a taller strip
+// pushes a notable player out of view (CT-7 promises about 26).
+test('with a wide font, each line of a game box stays on one line', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost:4191\/)/, (route) => route.abort());
+  await page.clock.install({ time: close - 2 * 60 * 60 * 1000 });
+  await page.goto('/');
+  await expect(page.getByTestId('game')).toHaveCount(10);
+  await page.addStyleTag({ content: 'body, button { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+  const tall = await page.evaluate(() => [...document.querySelectorAll('.game .badge, .game__when, .game__rest, .game__lineups')]
+    .filter((el) => el.getBoundingClientRect().height > 20)
+    .map((el) => (el as HTMLElement).innerText));
+  expect(tall).toEqual([]);
 });

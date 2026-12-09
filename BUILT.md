@@ -5,6 +5,7 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- The games' "Escalação antes" tag stays on one line, so a wider font no longer hides a notable player (v0.18.1)
 - CT-20 — Round review: your rankings next to what happened, and your mistakes (v0.18.0)
   A past round's "Suas listas" shows each ranked and notable player's real score, marks a notable who beat someone on your list, and averages each trust level; any "Depois" note can be flagged "Foi um erro?", and the flagged notes make the "Suas lições" page, the latest three beside the notepad.
 - CT-19 — Results page: how your round went (v0.17.0)
