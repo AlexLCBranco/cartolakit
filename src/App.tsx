@@ -3,7 +3,7 @@
 // CT-3 drew the frame with empty, labelled places; the items above fill them.
 // Every word on screen is Brazilian Portuguese (CLAUDE.md); tests/no-english.test.tsx checks it.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Game, Player } from './data/copy';
 import { COPY_PATH, isStale, type Copy } from './data/copy';
 import { whenText } from './format';
@@ -12,17 +12,19 @@ import { SiteVersion } from './SiteVersion';
 import { BUILD_INFO } from './build-info';
 import { GamesStrip } from './GamesStrip';
 import { LitClubsContext } from './highlight';
-import { EMPTY_LISTS, LISTS_KEY, toggleRanked, toggleWatch, type Lists } from './lists';
+import { toggleRanked, toggleWatch, type Lists } from './lists';
 import { NO_FILTERS, type Filters } from './players';
 import { PlayerBrowser } from './PlayerBrowser';
 import { Rankings } from './Rankings';
-import { createNotesStore, NOTEPAD_KEY, NOTES_KEY, NotesContext, PICKED_SLOT_KEY, roundPhase, slotOnShow, type NotesView, type PickedSlot } from './notes';
+import { createNotesStore, NOTEPAD_KEY, NotesContext, PICKED_SLOT_KEY, roundPhase, slotOnShow, type NotesView, type PickedSlot } from './notes';
 import { Notepad, NotesSwitch } from './NoteBox';
-import { cycleTrust, TRUST_KEY, TrustContext, type TrustMap } from './trust';
+import { cycleTrust, TrustContext } from './trust';
 import { formationById, startersIn } from './ranking-rules';
 import { Pitch, TeamContext } from './Pitch';
 import { CLOSED_PANEL, PANEL_KEY, PANEL_KEY_LETTER, SidePanel, type Panel } from './SidePanel';
-import { addPlayer, changeFormation, newTeam, removeFromTeam, setCaptain, swapPlayer, TEAM_KEY, type Team } from './team';
+import { addPlayer, changeFormation, removeFromTeam, setCaptain, swapPlayer, type Team } from './team';
+import { changeBoard, isFrozen, loadRounds, notesKeyOf, pastRounds, saveRounds, type RoundBoard, type Rounds } from './rounds';
+import { Archive, archiveRoute, FrozenNotice, PastRoundsButton } from './Archive';
 import { clubsToCheck, isFlagged, startsFor, STARTS_KEY, swapFor, toggleStart, type Starts } from './starts';
 import { LineupCheck, StartsContext, type StartsView } from './Lineups';
 import { TeamWindow } from './TeamWindow';
@@ -40,11 +42,12 @@ export function App() {
   }, []);
   useEffect(fetchCopy, [fetchCopy]);
   const now = useNow(1000);
+  const route = archiveRoute(useHash());
 
   return (
     <>
       {state.kind === 'ready' ? (
-        <Board copy={state.copy} now={now} />
+        route === undefined ? <Board key={state.copy.copiedAt} copy={state.copy} now={now} /> : <Archive key={route ?? ''} copy={state.copy} now={now} roundKey={route} />
       ) : (
         <div className="center-message" role={state.kind === 'failed' ? 'alert' : 'status'}>
           {state.kind === 'loading' ? (
@@ -61,6 +64,17 @@ export function App() {
       <SiteVersion {...BUILD_INFO} />
     </>
   );
+}
+
+/** The address after "#": the archive's pages live there (CT-18). */
+function useHash() {
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const on = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return hash;
 }
 
 /** The time now, ticking every `ms` (the countdown to the market's close). */
@@ -104,25 +118,29 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
   const panelShown = panel.open || panel.pinned;
   const [lit, setLit] = useState<ReadonlySet<number>>(() => new Set());
 
-  // CT-5: the player browser and the lists it fills.
-  const [lists, setLists] = useState<Lists>(() => load(LISTS_KEY, EMPTY_LISTS));
-  const change = useCallback((f: (l: Lists) => Lists) => setLists((l) => {
-    const next = f(l);
-    save(LISTS_KEY, next);
+  // CT-18: the board of the round being planned; frozen (every change refused) once its market has closed.
+  const [rounds, setRounds] = useState<Rounds>(() => loadRounds(copy, now));
+  // The changes are timed with the clock the board shows (tests set it), read when the change happens.
+  const nowRef = useRef(now);
+  useLayoutEffect(() => { nowRef.current = now; });
+  const board = rounds.boards[rounds.current]!;
+  const frozen = isFrozen(board, now);
+  const update = useCallback((f: (b: RoundBoard) => RoundBoard) => setRounds((r) => {
+    const next = changeBoard(r, f, nowRef.current);
+    if (!next) return r;
+    saveRounds(next);
     return next;
   }), []);
+  const { lists, trust, team } = board;
+  // CT-5: the player browser and the lists it fills.
+  const change = useCallback((f: (l: Lists) => Lists) => update((b) => ({ ...b, lists: f(b.lists) })), [update]);
   const onStar = useCallback((p: Player) => change((l) => toggleWatch(l, p)), [change]);
   const onRank = useCallback((p: Player) => change((l) => toggleRanked(l, p)), [change]);
   // CT-8: trust levels, per player, kept in the browser.
-  const [trust, setTrust] = useState<TrustMap>(() => load(TRUST_KEY, {}));
-  const cycle = useCallback((id: number) => setTrust((t) => {
-    const next = cycleTrust(t, id);
-    save(TRUST_KEY, next);
-    return next;
-  }), []);
+  const cycle = useCallback((id: number) => update((b) => ({ ...b, trust: cycleTrust(b.trust, id) })), [update]);
   const trustValue = useMemo(() => ({ trust, cycle }), [trust, cycle]);
   // CT-9: notes. One slot for the whole board: the round's phase, unless picked by hand for this phase.
-  const notes = useMemo(() => createNotesStore(NOTES_KEY), []);
+  const notes = useMemo(() => createNotesStore(notesKeyOf(board.key)), [board.key]);
   const notepad = useMemo(() => createNotesStore(NOTEPAD_KEY), []);
   useEffect(() => notes.listen(), [notes]);
   useEffect(() => notepad.listen(), [notepad]);
@@ -140,7 +158,8 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
     slot,
     isOpen: (id) => opened[id] ?? allOpen,
     toggle: (id) => setOpened((o) => ({ ...o, [id]: !(o[id] ?? allOpen) })),
-  }), [notes, slot, opened, allOpen]);
+    locked: (s) => frozen && s === 'pre',
+  }), [notes, slot, opened, allOpen, frozen]);
   const showAll = (open: boolean) => {
     setAllOpen(open);
     setOpened({});
@@ -148,15 +167,12 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
   const [browser, setBrowser] = useState<Filters | null>(null);
   const openBrowser = (patch: Partial<Filters>) => setBrowser((f) => ({ ...(f ?? NO_FILTERS), ...patch }));
   // CT-10: the team on the pitch. Its formation also draws the line under the starters in the rankings (CT-6).
-  const [team, setTeam] = useState<Team>(() => load(TEAM_KEY, newTeam(copy)));
   const [teamMessage, setTeamMessage] = useState<string | null>(null);
   const byId = useMemo(() => new Map(copy.players.map((p) => [p.id, p])), [copy.players]);
-  const keepTeam = (next: Team) => {
-    setTeam(next);
-    save(TEAM_KEY, next);
-  };
+  const keepTeam = (next: Team) => update((b) => ({ ...b, team: next }));
   const names = (ids: number[]) => ids.map((id) => byId.get(id)?.name ?? '?').join(', ');
   const toggleInTeam = (p: Player) => {
+    if (frozen) return;
     if (team.players.includes(p.id)) {
       keepTeam(removeFromTeam(team, p.id));
       setTeamMessage(null);
@@ -202,7 +218,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
     <NotesContext.Provider value={notesView}>
     <TeamContext.Provider value={teamValue}>
     <StartsContext.Provider value={startsView}>
-    <div className={`board${panel.pinned ? ' board--pinned' : ''}`} data-lit-clubs={[...lit].join(' ')}>
+    <div className={`board${panel.pinned ? ' board--pinned' : ''}${frozen ? ' board--frozen' : ''}`} data-frozen={frozen ? 'true' : 'false'} data-lit-clubs={[...lit].join(' ')}>
       <header className="top">
         <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} starts={starts} onLineups={setLineupGame} onClub={setClubWindow} />
         <button type="button" className="panel-toggle" aria-expanded={panelShown} onClick={togglePanel} title="Abre e fecha a tabela do campeonato (tecla T).">
@@ -210,8 +226,9 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         </button>
       </header>
 
-      {(stale || copy.gameOver) && (
+      {(stale || copy.gameOver || frozen) && (
         <div className="notices">
+          {frozen && <FrozenNotice board={board} />}
           {stale && (
             <p className="notice notice--stale" role="status" data-testid="stale-notice">
               Estes dados são de {whenText(copy.copiedAt)}. Faz tempo que o Cartola não responde. Você está vendo a última cópia que temos.
@@ -229,24 +246,26 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         <section className="rankings" aria-label="Suas listas">
           <div className="rankings__bar">
             <h2>Suas listas</h2>
-            {!browser && <button type="button" onClick={() => openBrowser({})}>Ver todos os jogadores</button>}
+            {!browser && !frozen && <button type="button" onClick={() => openBrowser({})}>Ver todos os jogadores</button>}
+            <PastRoundsButton count={pastRounds(rounds, now).length} />
             <NotesSwitch slot={slot} auto={slot === phase && !(picked && picked.phase === phase)} onSlot={(s) => pickSlot({ slot: s, phase })} onAuto={() => pickSlot(null)} onAll={showAll} />
           </div>
-          {browser && (
+          {browser && !frozen && (
             <PlayerBrowser copy={copy} lists={lists} filters={browser} onFilters={setBrowser} onStar={onStar} onRank={onRank} onClose={() => setBrowser(null)} />
           )}
-          <Rankings copy={copy} lists={lists} onChange={change} formation={formation} onOpenBrowser={(position) => openBrowser({ position, clubs: [] })} />
+          <Rankings copy={copy} lists={lists} onChange={change} readOnly={frozen} formation={formation} onOpenBrowser={(position) => openBrowser({ position, clubs: [] })} />
         </section>
 
         <div className="side">
           <Pitch
             copy={copy}
             team={team}
+            readOnly={frozen}
             message={teamMessage}
             onRemove={(id) => { keepTeam(removeFromTeam(team, id)); setTeamMessage(null); }}
             onCaptain={(p) => keepTeam(setCaptain(team, p.id, p.position, copy.positions))}
             onFormation={onFormation}
-            onBudget={(budget) => keepTeam({ ...team, budget })}
+            onBudget={(budget) => update((b) => ({ ...b, team: { ...b.team, budget } }))}
           />
           <Notepad store={notepad} slot={slot} />
         </div>

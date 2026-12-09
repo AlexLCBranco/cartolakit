@@ -28,6 +28,8 @@ interface Props {
   onChange: (f: (l: Lists) => Lists) => void;
   formation: Formation | null;
   onOpenBrowser: (position: number) => void;
+  /** CT-18: the round is frozen: nothing can be dragged, added or taken off. */
+  readOnly?: boolean;
 }
 
 const containerId = (kind: ListKind, position: string | number) => `${kind}:${position}`;
@@ -70,16 +72,17 @@ function useTeamClick(p: Player) {
 
 const instructions = { draggable: 'Para pegar um jogador, aperte espaço ou Enter. Use as setas para mudar de lugar. Aperte espaço ou Enter de novo para soltar, ou Esc para desistir.' };
 
-export function Rankings({ copy, lists, onChange, formation, onOpenBrowser }: Props) {
+export function Rankings({ copy, lists, onChange, formation, onOpenBrowser, readOnly = false }: Props) {
   const positions = Object.entries(copy.positions).sort(([a], [b]) => Number(a) - Number(b));
   const byId = new Map(copy.players.map((p) => [p.id, p]));
   // While a card is dragged, the lists as they would be if it were dropped here; saved once, on drop.
   const [moving, setMoving] = useState<{ id: number; lists: Lists } | null>(null);
   const shown = moving?.lists ?? lists;
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  const pointer = useSensor(PointerSensor, { activationConstraint: { distance: 5 } });
+  const keyboard = useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates });
+  const all = useSensors(pointer, keyboard);
+  const none = useSensors();
+  const sensors = readOnly ? none : all;
 
   /** The list a card or a list id points at, in the lists on show. */
   const locate = (l: Lists, id: UniqueIdentifier): { kind: ListKind; position: number; index: number } | null => {
@@ -130,9 +133,9 @@ export function Rankings({ copy, lists, onChange, formation, onOpenBrowser }: Pr
             <section key={id} className="ranking-column" aria-label={pos.name}>
               <div className="ranking-column__head">
                 <h3>{pos.name}</h3>
-                <button type="button" className="add" title={`Abrir todos os jogadores, mostrando só: ${pos.name}`} onClick={() => onOpenBrowser(position)}>
+                {!readOnly && <button type="button" className="add" title={`Abrir todos os jogadores, mostrando só: ${pos.name}`} onClick={() => onOpenBrowser(position)}>
                   + Jogadores
-                </button>
+                </button>}
               </div>
               <DropList id={containerId('ranked', id)} ids={ranked.map((p) => p.id)} className="rank-list" testId="ranked-list" label={`Sua lista de ${pos.name}`}>
                 {ranked.map((p, i) => (
@@ -140,7 +143,7 @@ export function Rankings({ copy, lists, onChange, formation, onOpenBrowser }: Pr
                     <SortableCard p={p} copy={copy} number={i + 1} nextOut={starters !== null && i === starters} onRemove={() => onChange((l) => removePlayer(l, position, p.id))} />
                   </RankItem>
                 ))}
-                {ranked.length === 0 && (
+                {ranked.length === 0 && !readOnly && (
                   <div className="rank-empty">
                     <p className="placeholder">Sua lista está vazia. Arraste jogadores para cá ou use o botão.</p>
                     <button

@@ -163,8 +163,10 @@ export interface NotesView {
   slot: Slot;
   isOpen: (id: number) => boolean;
   toggle: (id: number) => void;
+  /** CT-18: a slot that can no longer be written (the Pre notes of a frozen round). */
+  locked: (slot: Slot) => boolean;
 }
 /** Outside a board (a card drawn alone): an in-memory store, every note closed. */
-const NO_VIEW: NotesView = { store: createNotesStore('none', undefined, undefined), slot: 'pre', isOpen: () => false, toggle: () => {} };
+const NO_VIEW: NotesView = { store: createNotesStore('none', undefined, undefined), slot: 'pre', isOpen: () => false, toggle: () => {}, locked: () => false };
 export const NotesContext = createContext<NotesView>(NO_VIEW);
 export const useNotesView = () => useContext(NotesContext);

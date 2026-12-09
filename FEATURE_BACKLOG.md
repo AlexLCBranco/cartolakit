@@ -34,16 +34,6 @@ From the owner, 2026-12-09: "i had a rl power rankings to decide how to use that
 - Any position is allowed.
 - Tests: usable / not usable follows the team; the same card edited in one list changes in the other.
 
-### CT-18 — The round is frozen when the market closes
-**In short:** When the market closes, your rankings, notable players, trust marks, Pre notes and team for that round are saved as they were and can no longer be changed.
-**Batch:** F
-
-From the owner, 2026-12-09: "when the round was done the whole thing would get saved for future reference u know". Must be live before round 1 of 2027 locks.
-- Every board belongs to a round. At the market's close that round's board becomes read-only, as it stood at the last change before the close (changes carry their time, so a browser that was shut at the close still freezes right).
-- A new board opens for the next round, starting as a copy of the last one (rankings, watchlists, team), with trust marks kept and notes empty.
-- Past rounds are listed and open as an archive page (CT-19 to CT-21 fill it).
-- Tests: a change made after the close is refused; the frozen board equals the state at the last change before the close; the next round starts as a copy.
-
 ### CT-19 — Results page: how your round went
 **In short:** After the round, a page shows your team on the pitch with every score, the captain's bonus, any bench swap, your total, and a space to write your own summary.
 **Batch:** F

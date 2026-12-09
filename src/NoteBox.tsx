@@ -6,7 +6,7 @@ import { hasText, SLOT_HELP, SLOT_WORD, SLOTS, useNote, useNotesView, type Notes
 // Typing and selecting text in a note must never start a card drag (the card listens for both).
 const keep = (e: PointerEvent | KeyboardEvent) => e.stopPropagation();
 
-export function NoteField({ store, id, slot, label, autoFocus = false }: { store: NotesStore; id: string; slot: Slot; label: string; autoFocus?: boolean }) {
+export function NoteField({ store, id, slot, label, autoFocus = false, readOnly = false }: { store: NotesStore; id: string; slot: Slot; label: string; autoFocus?: boolean; readOnly?: boolean }) {
   const note = useNote(store, id);
   return (
     <textarea
@@ -14,11 +14,13 @@ export function NoteField({ store, id, slot, label, autoFocus = false }: { store
       data-testid="note-text"
       data-slot={slot}
       aria-label={`Nota (${SLOT_WORD[slot]}): ${label}`}
-      placeholder={`Escreva aqui (${SLOT_WORD[slot].toLowerCase()}). Fica salvo sozinho.`}
+      placeholder={readOnly ? 'Sem nota.' : `Escreva aqui (${SLOT_WORD[slot].toLowerCase()}). Fica salvo sozinho.`}
+      readOnly={readOnly}
+      title={readOnly ? 'O mercado fechou: a nota de antes da rodada ficou guardada como estava.' : undefined}
       spellCheck={false}
       autoFocus={autoFocus}
       value={note[slot]}
-      onChange={(e) => store.set(id, { [slot]: e.target.value })}
+      onChange={(e) => !readOnly && store.set(id, { [slot]: e.target.value })}
       onBlur={() => store.flush()}
       onPointerDown={keep}
       onKeyDown={(e) => {
@@ -62,7 +64,7 @@ export function NoteArea({ id, name }: { id: number; name: string }) {
         {open && (
           <>
             <span className="note-area__slot" title={SLOT_HELP[view.slot]}>{SLOT_WORD[view.slot]}</span>
-            <NoteField store={view.store} id={String(id)} slot={view.slot} label={name} />
+            <NoteField store={view.store} id={String(id)} slot={view.slot} label={name} readOnly={view.locked(view.slot)} />
           </>
         )}
       </div>

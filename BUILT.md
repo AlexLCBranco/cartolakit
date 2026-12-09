@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-18 — The round is frozen when the market closes (v0.15.0)
+  When the market closes, your lists, notables, trust marks, team and Antes notes for that round stay as they were and can no longer be changed (Ao vivo and Depois notes still can); the next round starts as a copy with empty notes, and "Rodadas passadas" opens every closed round.
 - CT-17 — Team window: has this club been playing, and what comes next (v0.14.0)
   Clicking a club on a game or in the table shows its last five and next three games in every competition and its days of rest before and after this round's game; the same two numbers show small on each game.
 - Notable players keep their Cartola status on their one line, so about 26 still fit (v0.13.1)

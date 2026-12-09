@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Board } from '../src/App';
 import { FIXTURE_COPIED_AT, type Copy } from '../src/data/copy';
 import { LISTS_KEY } from '../src/lists';
+import { notesKeyOf, planKey } from '../src/rounds';
+import { forgetRounds } from './fixture-copy';
 import { createNotesStore, NOTEPAD_KEY, NOTES_KEY, PICKED_SLOT_KEY, roundPhase, SAVE_DELAY_MS, slotOnShow } from '../src/notes';
 import { suggested } from '../src/ranking-rules';
 import { englishWords } from './english';
@@ -80,9 +82,9 @@ describe('notes on cards', () => {
     const field = within(card(zags[1]!.id)).getByTestId('note-text');
     expect(within(card(zags[0]!.id)).queryByTestId('note-text')).toBeNull();
     fireEvent.change(field, { target: { value: 'joga em casa' } });
-    expect(localStorage.getItem(NOTES_KEY)).toBeNull();
+    expect(localStorage.getItem(notesKeyOf(planKey(open)))).toBeNull();
     act(() => void vi.advanceTimersByTime(SAVE_DELAY_MS));
-    expect(JSON.parse(localStorage.getItem(NOTES_KEY)!)).toEqual({ [zags[1]!.id]: { pre: 'joga em casa', live: '', post: '' } });
+    expect(JSON.parse(localStorage.getItem(notesKeyOf(planKey(open)))!)).toEqual({ [zags[1]!.id]: { pre: 'joga em casa', live: '', post: '' } });
     fireEvent.click(within(card(zags[1]!.id)).getByTestId('note-button'));
     expect(within(card(zags[1]!.id)).queryByTestId('note-text')).toBeNull();
     expect(within(card(zags[1]!.id)).getByTestId('note-button').dataset.has).toBe('true');
@@ -108,6 +110,8 @@ describe('notes on cards', () => {
     fireEvent.click(within(card(zags[0]!.id)).getByTestId('note-button'));
     expect((within(card(zags[0]!.id)).getByTestId('note-text') as HTMLTextAreaElement).value).toBe('nota dele');
     cleanup();
+    forgetRounds();
+    localStorage.setItem(NOTES_KEY, JSON.stringify({ [zags[0]!.id]: { pre: 'nota dele', live: '', post: '' } }));
     localStorage.setItem(`ct:${LISTS_KEY}`, JSON.stringify({ ranked: {}, watch: { 3: [zags[0]!.id] } }));
     render(<Board copy={open} now={now} />);
     expect(card(zags[0]!.id).dataset.testid).toBe('watch-card');
@@ -124,6 +128,7 @@ describe('the notepad', () => {
     fireEvent.blur(pad);
     expect(JSON.parse(localStorage.getItem(NOTEPAD_KEY)!)).toEqual({ notepad: { pre: '', live: 'lembrar do capitão', post: '' } });
     expect(localStorage.getItem(NOTES_KEY)).toBeNull();
+    expect(localStorage.getItem(notesKeyOf(planKey(playing)))).toBeNull();
   });
 });
 

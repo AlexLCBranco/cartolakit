@@ -7,7 +7,7 @@ import { LISTS_KEY } from '../src/lists';
 import { suggested } from '../src/ranking-rules';
 import { cycleTrust, nextTrust, TRUST_KEY } from '../src/trust';
 import { englishWords } from './english';
-import { fixtureCopy } from './fixture-copy';
+import { fixtureCopy, forgetRounds, storedBoard } from './fixture-copy';
 
 const copy = fixtureCopy();
 const now = FIXTURE_COPIED_AT.getTime();
@@ -16,7 +16,7 @@ const [a, b] = suggested(copy, 3, 2);
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
-const seed = () => localStorage.setItem(`ct:${LISTS_KEY}`, JSON.stringify({ ranked: { 3: [a!.id] }, watch: { 3: [b!.id] } }));
+const seed = () => forgetRounds() ?? localStorage.setItem(`ct:${LISTS_KEY}`, JSON.stringify({ ranked: { 3: [a!.id] }, watch: { 3: [b!.id] } }));
 const card = (id: number) => document.querySelector<HTMLElement>(`[data-player="${id}"]`)!;
 const tag = (id: number) => within(card(id)).getByTestId('trust');
 
@@ -41,7 +41,7 @@ describe('trust levels', () => {
     fireEvent.click(tag(a!.id));
     expect(tag(a!.id).textContent).toBe('Arriscado');
     expect(card(a!.id).classList.contains('trust--arriscado')).toBe(true);
-    expect(JSON.parse(localStorage.getItem(`ct:${TRUST_KEY}`)!)).toEqual({ [a!.id]: 'arriscado' });
+    expect(storedBoard().trust).toEqual({ [a!.id]: 'arriscado' });
     fireEvent.click(tag(a!.id));
     expect(tag(a!.id).textContent).toBe('Confiança?');
     expect(card(a!.id).className).not.toMatch(/trust--/);
@@ -58,12 +58,15 @@ describe('trust levels', () => {
   });
 
   it('the level belongs to the player: it shows wherever he is', () => {
+    forgetRounds();
     localStorage.setItem(`ct:${TRUST_KEY}`, JSON.stringify({ [a!.id]: 'media' }));
     localStorage.setItem(`ct:${LISTS_KEY}`, JSON.stringify({ ranked: {}, watch: { 3: [a!.id] } }));
     render(<Board copy={copy} now={now} />);
     expect(card(a!.id).dataset.testid).toBe('watch-card');
     expect(tag(a!.id).textContent).toBe('Média');
     cleanup();
+    forgetRounds();
+    localStorage.setItem(`ct:${TRUST_KEY}`, JSON.stringify({ [a!.id]: 'media' }));
     localStorage.setItem(`ct:${LISTS_KEY}`, JSON.stringify({ ranked: { 3: [a!.id] }, watch: {} }));
     render(<Board copy={copy} now={now} />);
     expect(card(a!.id).dataset.testid).toBe('rank-card');

@@ -7,7 +7,7 @@ import { EMPTY_LISTS, LISTS_KEY, type Lists } from '../src/lists';
 import { formationById, movePlayer, probableStatus, removePlayer, startersIn, startWithSuggested, suggested } from '../src/ranking-rules';
 import { Rankings } from '../src/Rankings';
 import { englishWords } from './english';
-import { fixtureCopy } from './fixture-copy';
+import { fixtureCopy, forgetRounds, storedBoard } from './fixture-copy';
 
 const copy = fixtureCopy();
 const now = FIXTURE_COPIED_AT.getTime();
@@ -105,7 +105,7 @@ describe('Board with rankings', () => {
     const meia = screen.getByRole('region', { name: 'Meia' });
     fireEvent.click(within(meia).getByRole('button', { name: 'Começar com 10 sugeridos' }));
     expect(names('Meia')).toEqual(meias.map((p) => p.name));
-    expect(JSON.parse(localStorage.getItem(`ct:${LISTS_KEY}`)!).ranked[MEIA]).toEqual(ids);
+    expect(storedBoard().lists.ranked[MEIA]).toEqual(ids);
     expect(englishWords(document.body.textContent ?? '')).toEqual([]);
     cleanup();
     render(<Board copy={copy} now={now} />);
@@ -114,6 +114,7 @@ describe('Board with rankings', () => {
   });
 
   it('the × takes a card off the list', () => {
+    forgetRounds();
     localStorage.setItem(`ct:${LISTS_KEY}`, JSON.stringify({ ...EMPTY_LISTS, ranked: { [MEIA]: ids.slice(0, 2) } }));
     render(<Board copy={copy} now={now} />);
     fireEvent.click(screen.getByRole('button', { name: `Tirar ${meias[0]!.name} da lista` }));

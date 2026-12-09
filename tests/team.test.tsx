@@ -5,9 +5,9 @@ import { Board } from '../src/App';
 import { FIXTURE_COPIED_AT } from '../src/data/copy';
 import { LISTS_KEY, type Lists } from '../src/lists';
 import { suggested } from '../src/ranking-rules';
-import { addPlayer, changeFormation, money, newTeam, parseBudget, removeFromTeam, setCaptain, STARTING_BUDGET, TEAM_KEY, type Team } from '../src/team';
+import { addPlayer, changeFormation, money, newTeam, parseBudget, removeFromTeam, setCaptain, STARTING_BUDGET, type Team } from '../src/team';
 import { englishWords } from './english';
-import { fixtureCopy } from './fixture-copy';
+import { fixtureCopy, storedBoard } from './fixture-copy';
 
 const copy = fixtureCopy();
 const now = FIXTURE_COPIED_AT.getTime();
@@ -128,7 +128,7 @@ describe('the pitch on the board', () => {
     fireEvent.blur(budget);
     expect(screen.getByTestId('money').getAttribute('data-over')).toBe('true');
     expect(screen.getByTestId('money-left').textContent).toContain('Passou');
-    expect(JSON.parse(localStorage.getItem(`ct:${TEAM_KEY}`)!).budget).toBe(1);
+    expect(storedBoard().team.budget).toBe(1);
   });
 
   it('a formation change says who left, and the rankings\' line follows it', () => {
