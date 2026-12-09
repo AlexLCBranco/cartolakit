@@ -9,24 +9,6 @@ Launch line: the Brasileirão starts on 2027-01-27. Batches A to G should be liv
 
 ## Ready
 
-### CT-2 — The rules, written down from Cartola's own pages
-**In short:** Nothing changes on screen: one file with every Cartola rule the app must obey, each with its source, for the owner to check once.
-**Batch:** A
-
-From the owner, 2026-12-09: "u gotta know how the subs happen man"; "if u dont know how the coach works then ggs"; "about the coach they get one or two points if the team wins anjd i have no idea if its the average of the 11 best players or if it includes every sub". Claude chat only read unofficial pages, so nothing below is settled.
-- Write `RULES.md` from Cartola's official help and rules pages (start at `https://ajuda.globo/cartola/`), not from memory and not from this item. One plain line per rule, with the link and the date read. A rule found only on an unofficial page is marked "unofficial".
-- It must cover: the team (11 players and a coach, the budget), the list of formations, the captain, the bench (how many, the price rule, when a reserve comes in, what happens when he did not play either, what it does to the budget), the luxury reserve (who can be one, whom he replaces, ties), how the coach scores (average of which players, the win bonus), when the market closes, and what is public about price changes.
-- What Claude chat found on 2026-12-09, each to be confirmed or corrected:
-  - Seven formations; 100 cartoletas at the start of 2026; captain scores 1.5 times.
-  - Bench: optional, one reserve per position of the formation (up to five, four with no fullbacks). A reserve cannot cost more than the cheapest starter of his position. He comes in only when the starter never entered the pitch; a starter who played a few seconds keeps his score. The swap happens once the games' scores are final, and the price difference goes back to the budget.
-  - Luxury reserve: one bench player; he replaces the lowest-scoring starter of his own position, only if he scored more. Tie between two starters: the captain is the one replaced (2025 rule).
-  - Coach: the average of every player his club used in the match (starters and substitutes), plus 1 point if the club wins (since 2023; the owner remembers "one or two").
-  - Price changes: in 2026 based on the player's current price, no longer carried over from round 1. The formula is not published; players work it out after the market opens.
-- Put the team-building rules in one settings file the app reads (formations, bench size, the price rule, the captain's multiplier, the luxury reserve), so the 2027 rules are a change to that file and not to the code.
-- End `RULES.md` with a "Not found" list.
-- When this ships, the owner reads `RULES.md` once and corrects it. CT-11 waits for that.
-- Tests: none for the document; the settings file has a test that every formation adds up to 10 outfield players and a goalkeeper.
-
 ### CT-3 — The site's skeleton: Portuguese, one screen, a timed copy of Cartola's data
 **In short:** The site opens in Portuguese on one screen with the places for the rankings, the team, the games and the notes, fed by our own copy of Cartola's data.
 **Batch:** B
