@@ -52,6 +52,7 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ### Internal
 
+- The CT-24 test checks bigger cards by the size of the name, not the card (the card loses its edit buttons, so on CI it got shorter)
 - Archive tests open the "Suas listas" tab first, since "Resultado" became the first tab (CT-19)
 - Notable lines back to one short line after the notes were added (v0.7.1)
 - Backlog notes: CT-4 blocked then answered (lineup mark: up to 1 hour after the close), CT-5 unblocked

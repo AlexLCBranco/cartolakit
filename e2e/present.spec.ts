@@ -14,14 +14,15 @@ test('presentation mode: bigger cards, no edit control, name and address readabl
   const ata = page.getByRole('region', { name: 'Atacante' });
   await ata.getByRole('button', { name: 'Começar com 10 sugeridos' }).click();
   await ata.getByTestId('team-button').nth(0).click();
-  const card = ata.getByTestId('rank-card').first();
+  // Bigger cards: the text on them grows. (The card's height is no measure: its edit buttons go away.)
+  const card = ata.getByTestId('rank-card').first().locator('.card__name');
   const before = (await card.boundingBox())!;
 
   await page.getByRole('button', { name: 'Modo apresentação' }).click();
   await expect(page.locator('.board')).toHaveAttribute('data-present', 'true');
 
   const after = (await card.boundingBox())!;
-  expect(after.height).toBeGreaterThan(before.height);
+  expect(after.height).toBeGreaterThan(before.height * 1.15);
   // Every control still on screen only changes the view: none edits the board.
   const views = ['Sair da apresentação', 'Tabela', 'Mostrar todas', 'Esconder todas', 'Antes', 'Ao vivo', 'Depois', 'Ver campo grande', 'Seguir a rodada'];
   const controls = page.locator('.board :is(button, input, select, textarea):visible:not(:disabled)');

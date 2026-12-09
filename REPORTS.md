@@ -9,6 +9,7 @@ Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built lis
 - Blocked CT-22: no Supabase keys yet. I wrote the clicks in SETUP.md, "Supabase and Google" (parts A to D). They are from my knowledge of those sites, not checked click by click. Part C also needs the Cloudflare address, which is not set up yet either.
 - Blocked CT-23 (waits for CT-22) and CT-25 (waits for CT-23).
 - To test by hand: whether presentation mode looks right on your own recording (only you can judge that). No live site yet (no Cloudflare keys), so there was no live check.
+- Test fix after the push: CI failed the CT-24 test. It measured the whole card, which loses a row of buttons in presentation mode, so on CI it came out shorter. It now measures the player name. The app was fine.
 - Batches still waiting: D (CT-11, CT-12 blocked), G (CT-22, CT-23, CT-25 blocked), H.
 
 ## 2026-12-09 — Batch F: CT-18, CT-19, CT-20, CT-21
