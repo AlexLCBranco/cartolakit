@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch E: CT-14, CT-15, CT-16
+
+- Built CT-14 (v0.11.0): "Tabela" or the T key slides in the full table (points, games, wins, draws, losses, goal difference), computed from every 2026 result; each club shows this round's opponent, home or away. Clubs level on points keep Cartola's own order, so no tiebreak rule was written from memory; the computed places match Cartola's for all 20 clubs.
+- Our copy now asks Cartola for each round's games, but only rounds not already finished in the live copy. Until the live site exists (SITE_URL), every 3-hour run asks all 38 rounds.
+- Built CT-15 (v0.12.0): every game has a button: both clubs' X profiles and, for the games whose lineup comes out before the close, your listed players of each club to tick. Once a club has a tick, the others get "Não está na escalação"; a flagged player in the team offers "Trocar por <next out>". X addresses come from Wikidata and Remo's site; Mirassol has none I could check, so no link. Please check the list once (src/data/club-x.json).
+- Built CT-16 (v0.13.0): the stadium shows when you open a game. No weather: Open-Meteo's free plan is non-commercial only (sites with ads or subscriptions count as commercial). Added as I-7.
+- Fix (v0.13.1): CT-15's status word pushed notables onto two lines; the CT-7 test caught it.
+- Not built: CT-17 (team window). It needs a new source (ESPN, as footykit uses) and this session hit half its context, so it is left for the next session.
+- To test by hand: how the lineup box and the table panel feel (only you can judge feel). Batches still waiting: D (CT-11, CT-12 blocked), E (CT-17), F, G, H. Still no live site (SETUP.md).
+
 ## 2026-12-09 — CT-13 follow-up: the club's last 5 rounds
 
 - Your answer: "last 5 rounds". Built (v0.10.0): the coach's card says, for example, "Jogadores do FLA nas últimas 5 rodadas: 3,98 pontos por jogo, em média".
