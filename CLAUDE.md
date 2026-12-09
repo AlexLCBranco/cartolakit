@@ -10,6 +10,8 @@ Read PROJECT.md first.
 - Cartola's rules come from `RULES.md` and its settings file (CT-2), never from memory and never hard-coded.
 - Never invent a number, a rule or a data field. If the data does not have it, say so and stop on that item.
 - Desktop first; the phone does one job (CT-25).
+- This site is hosted on Cloudflare with Supabase for accounts, not on Vercel (PROJECT.md, "Hosting"). The Vercel
+  section below still sets the habit for the live site here: full tests locally, a small smoke check after a push.
 
 ## Cartola's data (owner's rule, 2026-12-09)
 

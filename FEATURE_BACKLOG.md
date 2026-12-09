@@ -57,7 +57,10 @@ From the owner, 2026-12-09: "u gotta know how the subs happen man"; "if u dont k
 **Batch:** B
 
 From the owner, 2026-12-09: "im not looking to substitute the website completely i want to create a better interface where people plan out their teams as a starter"; "its in portuguese of course i did shit in english but there cant be english on the website"; "i always had that btab open so i was always looking at my options my team the slate the odds the standings my notes".
-- Same stack and project layout as footykit (CT-1's answer), with this repo's own `scripts/check-lists.mjs`, `/version.json`, version bump and tests as CLAUDE.md asks.
+- Same code stack and project layout as footykit (CT-1's answer), with this repo's own `scripts/check-lists.mjs`, `/version.json`, version bump and tests as CLAUDE.md asks.
+- Hosting is Cloudflare's free plan, not Vercel (owner, 2026-12-09: "vercel is way too expensive for a brazilian only thing"; asked whether to write down "Cloudflare for hosting, Supabase for accounts": "yeah write it somewhere cause ill just end up forgetting"). Reasons and what is unchecked: PROJECT.md, "Hosting". Before setting it up, read Cloudflare's own terms and confirm the free plan allows a site that earns money and has a scheduled timer; if either is not true, stop and add a `Blocked:` line with the question.
+- The copy of Cartola's data is published as plain files, so a visit costs no server request (plain files are free and unlimited on Cloudflare; server code is capped at 100,000 requests a day). The timer that refreshes the copy is Cloudflare's if the free plan has one, otherwise a free GitHub scheduled job.
+- Write `SETUP.md`: the exact clicks the owner must do once (create the Cloudflare account, connect this repo), in plain words. Anything only the owner can do is listed in the report.
 - Every word on screen is Brazilian Portuguese: buttons, empty states, errors, page titles, link previews. Code, comments and these lists stay in English. A test fails if a known English word shows on a page.
 - Cartola's data is copied by our server on a timer and every visitor is served from that copy (CLAUDE.md, "Cartola's data"). When the copy is old or Cartola is down, the page says so in plain words and shows the last copy.
 - One main screen, no page switching while planning: a thin strip of the round's games on top (CT-4), the ranking lists (CT-6), the team (CT-10) and the notepad (CT-9) all in view at the owner's full-size window, and a side panel that opens and can be pinned (CT-14). This item draws the frame with empty, labelled places.
@@ -271,9 +274,12 @@ From the owner, 2026-12-09: "2nd tab was the slate with the results".
 ### CT-22 — Sign in and keep your boards
 **In short:** You sign in with Google and your rankings, notes and past rounds are kept on any computer.
 **Batch:** G
-Blocked: which service keeps the accounts and the saved boards? Claude chat proposes Supabase's free plan with Google sign-in (free, from memory, unchecked): the owner would create a free Supabase project and a Google sign-in key, about 15 minutes, with the steps written out for him. Ok, or another service (CT-1 says what the owner's apps use today)?
+**Answered (2026-12-09):** Which service keeps the accounts and the saved boards? → Supabase's free plan with Google sign-in (Claude chat's proposal after checking prices; owner: "yeah write it somewhere cause ill just end up forgetting").
 
 From the owner, 2026-12-09: "logins would be nice".
+- First, add to `SETUP.md` the exact clicks the owner must do once: create a free Supabase project, create the Google sign-in key, and where to paste the keys. If the keys are not there when this item is built, stop and add a `Blocked:` line asking for them.
+- Supabase's free plan (checked 2026-12-09 on third-party pages): 0.5 GB of data, 50,000 monthly users, and a project with no activity for a week is paused until someone resumes it by hand. Add a small scheduled ping so it never pauses in the off-season, and a test that the ping exists.
+- The browser talks to Supabase directly for saving and sharing, so those do not use Cloudflare's server quota.
 - Google sign-in only: no passwords are ever stored by us.
 - Signed in: everything saved in the browser so far moves to the account, and nothing is lost.
 - Not signed in: the site still works and saves in the browser; opening a shared link never needs sign-in.
