@@ -24,6 +24,7 @@ From the owner, 2026-12-09: "the bench has to get an individual space cause its 
 ### CT-12 — Luxury reserve ranking
 **In short:** A seventh list where you rank your candidates for the luxury reserve, from any position, and see which ones your current team allows.
 **Batch:** D
+Blocked: waits for cartolakit CT-11 (whether a candidate can be used comes from the bench price rule, which RULES.md has not found yet, and the luxury place is on CT-11's bench)
 
 From the owner, 2026-12-09: "i had a rl power rankings to decide how to use that thing dont know how to implement that smoothly here"; "i knew it was either gonna be a middle guy or an attack guy so i just ranked them"; "some dumbass people use it for whoever they in doubt the most like fullbacks which is stupid but sometimes it randomly pays off".
 - A list "Reserva de luxo" beside the six, mixing positions; each card has a position tag. A filter shows one position at a time.
