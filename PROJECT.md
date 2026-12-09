@@ -1,6 +1,7 @@
 # cartolakit — what this project is
 
 Written from Claude chat on 2026-12-09. Nothing is built yet. The plan is `FEATURE_BACKLOG.md`.
+This project was idea U-1 ("Cartola helper website", 2026-11-20) in backlogkit's unassigned ideas; it left that list on 2026-12-09 when this repo was made.
 
 ## What it is
 

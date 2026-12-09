@@ -29,7 +29,6 @@ counts; local runs cost nothing.
   create + delete. Tens of requests, not thousands.
 - Check the live `/version.json` at most every 30 s, and stop as soon as it shows the new version. Don't open live
   pages to look around when a local run shows the same thing.
-- Scheduled jobs that touch the live site (`freshness.yml` every 4 h, `snapshot.yml` every 3 h, both via
 
 ## Feature backlog, built list and ideas (owner's standing workflow, updated 2026-11-15)
 
