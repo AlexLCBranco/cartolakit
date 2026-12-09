@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-8 — How much you trust each pick (v0.6.0)
+  Every card has a trust mark (Alta, Média, Arriscado or none) shown as a coloured stripe and a word; one click on it, or the C key on the card, moves it on, and the mark follows the player from one list to the other.
 - CT-7 — Notable players: a bigger list under each ranking (v0.5.0)
   Under each ranking the notable players show one short line each (name, club, price, opponent), about 26 in view when the ranking is short; pointing at one opens his full numbers, and you drag players between the two lists.
 - CT-6 — Power rankings: six lists you drag (v0.4.0)

@@ -2,7 +2,7 @@
 // position's notable players (CT-7) and back. A line splits the starters (as many as the formation uses) from the
 // rest; the first card under it is the next out, "próximo a entrar". Drag and drop: @dnd-kit, the library and
 // pattern boardkit uses (DATA.md): cross-list moves in onDragOver, the drop is saved once, on onDragEnd.
-import { memo, useCallback, useState, type ReactNode } from 'react';
+import { memo, useCallback, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   closestCorners, DndContext, pointerWithin, DragOverlay, KeyboardSensor, PointerSensor, useDndMonitor, useDroppable, useSensor, useSensors,
   type Announcements, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent, type UniqueIdentifier,
@@ -12,6 +12,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { Copy, Player } from './data/copy';
 import { useClubLit } from './highlight';
 import type { Lists } from './lists';
+import { TRUST_HELP, TRUST_WORD, useTrust, type Trust } from './trust';
 import { nextGame, num2 } from './players';
 import { movePlayer, removePlayer, startersIn, startWithSuggested, suggested, type Formation, type ListKind } from './ranking-rules';
 
@@ -186,9 +187,37 @@ function StartersLine({ formation, starters, missing }: { formation: Formation |
   );
 }
 
-function useSortableItem(id: number) {
+/** A card that drags; the C key on it moves its trust level on (CT-8), the drag keys stay the library's. */
+function useSortableItem(id: number, onTrustKey: () => void) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
-  return { ref: setNodeRef, style: { transform: CSS.Transform.toString(transform), transition }, props: { ...attributes, ...listeners }, isDragging };
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey && e.target === e.currentTarget) {
+      e.preventDefault();
+      onTrustKey();
+      return;
+    }
+    listeners?.onKeyDown?.(e);
+  };
+  return { ref: setNodeRef, style: { transform: CSS.Transform.toString(transform), transition }, props: { ...attributes, ...listeners, onKeyDown }, isDragging };
+}
+
+/** CT-8: the trust word on a card; a click moves it on (none → alta → média → arriscado → none). */
+function TrustTag({ level, onCycle, compact = false }: { level: Trust | undefined; onCycle: () => void; compact?: boolean }) {
+  const help = level ? TRUST_HELP[level] : 'Você ainda não disse quanto confia nele.';
+  return (
+    <button
+      type="button"
+      className={`trust-tag${level ? ` trust-tag--${level}` : ''}${compact ? ' trust-tag--compact' : ''}`}
+      data-testid="trust"
+      data-level={level ?? ''}
+      title={`${help} Clique para mudar (ou aperte C com o jogador escolhido).`}
+      aria-label={`Confiança: ${level ? TRUST_WORD[level] : 'nenhuma'}. Clique para mudar.`}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={onCycle}
+    >
+      {level ? TRUST_WORD[level] : compact ? '○' : 'Confiança?'}
+    </button>
+  );
 }
 
 /** The numbers of a browser row (CT-5): on a ranked card, and in the box that opens over a notable player (CT-7). */
@@ -219,13 +248,14 @@ export function PlayerNumbers({ p, copy }: { p: Player; copy: Copy }) {
 }
 
 const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRemove }: { p: Player; copy: Copy; number: number; nextOut: boolean; onRemove: () => void }) {
-  const s = useSortableItem(p.id);
+  const t = useTrust(p.id);
+  const s = useSortableItem(p.id, t.cycle);
   const lit = useClubLit(p.club);
   return (
     <li
       ref={s.ref}
       style={s.style}
-      className={`card${s.isDragging ? ' card--dragging' : ''}${nextOut ? ' card--next' : ''}${lit ? ' card--lit' : ''}`}
+      className={`card${t.level ? ` trust--${t.level}` : ''}${s.isDragging ? ' card--dragging' : ''}${nextOut ? ' card--next' : ''}${lit ? ' card--lit' : ''}`}
       data-testid="rank-card"
       data-player={p.id}
       aria-label={`${number}º ${p.name}`}
@@ -237,7 +267,10 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
         <span className="card__club">{copy.clubs[p.club]?.abbr ?? '?'}</span>
         <button type="button" className="card__remove" aria-label={`Tirar ${p.name} da lista`} title="Tirar da lista" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
       </div>
-      {nextOut && <span className="card__next" data-testid="next-out" title="O primeiro da lista que ficou fora do time: é quem entra se um titular sair.">Próximo a entrar</span>}
+      <div className="card__tags">
+        <TrustTag level={t.level} onCycle={t.cycle} />
+        {nextOut && <span className="card__next" data-testid="next-out" title="O primeiro da lista que ficou fora do time: é quem entra se um titular sair.">Próximo a entrar</span>}
+      </div>
       <PlayerNumbers p={p} copy={copy} />
     </li>
   );
@@ -245,7 +278,8 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
 
 /** CT-7: a notable player in one short line (name, club, price, opponent), so many fit; pointing at it opens his numbers. */
 const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }: { p: Player; copy: Copy; onPeek: (p: Player | null, el?: HTMLElement) => void; onRemove: () => void }) {
-  const s = useSortableItem(p.id);
+  const t = useTrust(p.id);
+  const s = useSortableItem(p.id, t.cycle);
   const lit = useClubLit(p.club);
   const g = nextGame(copy, p.club);
   const opp = g ? copy.clubs[g.opponent]?.abbr ?? '?' : null;
@@ -254,7 +288,7 @@ const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }:
     <li
       ref={s.ref}
       style={s.style}
-      className={`watch-card${s.isDragging ? ' card--dragging' : ''}${lit ? ' card--lit' : ''}`}
+      className={`watch-card${t.level ? ` trust--${t.level}` : ''}${s.isDragging ? ' card--dragging' : ''}${lit ? ' card--lit' : ''}`}
       data-testid="watch-card"
       data-player={p.id}
       aria-label={`Notável: ${p.name}`}
@@ -268,7 +302,11 @@ const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }:
       <span className="watch-card__club">{copy.clubs[p.club]?.abbr ?? '?'}</span>
       <span className="watch-card__price" title="Preço, em cartoletas">{num2(p.price)}</span>
       <span className="watch-card__opp" title={g ? `Joga ${g.home ? 'em casa' : 'fora'} contra ${opp}` : 'Sem jogo nesta rodada'}>{opp ? `× ${opp}` : '—'}</span>
-      <button type="button" className="card__remove" aria-label={`Tirar ${p.name} dos notáveis`} title="Tirar dos notáveis" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
+      <span className="watch-card__actions">
+        {!t.level && <TrustTag level={undefined} onCycle={t.cycle} compact />}
+        <button type="button" className="card__remove" aria-label={`Tirar ${p.name} dos notáveis`} title="Tirar dos notáveis" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
+      </span>
+      {t.level && <TrustTag level={t.level} onCycle={t.cycle} compact />}
     </li>
   );
 });

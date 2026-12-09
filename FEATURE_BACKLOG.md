@@ -9,17 +9,6 @@ Launch line: the Brasileirão starts on 2027-01-27. Batches A to G should be liv
 
 ## Ready
 
-### CT-8 — How much you trust each pick
-**In short:** Every card can be marked with how much you trust it, shown as a colour and a word.
-**Batch:** C
-
-From the owner, 2026-12-09: "on that list i had used colors of font and cell to mean like level of trust i had in that pick".
-- Three levels (Claude's proposal; the owner did not say how many he used): alta, média, arriscado, and none.
-- One click or one key on the card cycles the level; no menu.
-- Shown as a coloured stripe and a short word, never colour alone (it must read on a compressed video and for colour-blind viewers).
-- The level follows the player everywhere he shows: ranking, watchlist, team, luxury list.
-- Tests: cycling; the level shows on the team for a ranked player.
-
 ### CT-9 — Notes: Pre / Live / Post on every card, and a notepad to yourself
 **In short:** Every player card and a notepad on the main screen can hold three notes, before, during and after the round, shown and hidden smoothly.
 **Batch:** C

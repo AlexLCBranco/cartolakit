@@ -49,3 +49,23 @@ test('thirty notables, the numbers on pointing, drag up into the ranking and bac
   await expect(lines).toHaveCount(30);
   await expect(lines.nth(2).locator('.watch-card__name')).toHaveText(first!);
 });
+
+// CT-8: the trust mark, clicked and keyed, follows the player when he is dragged to the other list.
+test('trust: a click and the C key move it on; it follows the player into the ranking and stays after a reload', async ({ page }) => {
+  const zag = page.getByRole('region', { name: 'Zagueiro' });
+  await zag.getByRole('button', { name: 'Começar com 10 sugeridos' }).click();
+  const first = zag.getByTestId('rank-card').first();
+  const name = await first.locator('.card__name').textContent();
+  await first.getByTestId('trust').click();
+  await expect(first.getByTestId('trust')).toHaveText('Alta');
+  await first.focus();
+  await page.keyboard.press('c');
+  await expect(first.getByTestId('trust')).toHaveText('Média');
+  await drag(page, first, zag.getByTestId('watch-list'));
+  const line = zag.getByTestId('watch-card').filter({ hasText: name! });
+  await expect(line.getByTestId('trust')).toHaveText('Média');
+  await expect(line).toHaveClass(/trust--media/);
+  await page.reload();
+  await expect(zag.getByTestId('watch-card').filter({ hasText: name! }).getByTestId('trust')).toHaveText('Média');
+  await page.screenshot({ path: 'test-results/ct8-trust.png' });
+});

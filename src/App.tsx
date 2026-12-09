@@ -3,7 +3,7 @@
 // This item draws the frame with empty, labelled places; the items above fill them.
 // Every word on screen is Brazilian Portuguese (CLAUDE.md); tests/no-english.test.tsx checks it.
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Player } from './data/copy';
 import { COPY_PATH, isStale, type Copy } from './data/copy';
 import { whenText } from './format';
@@ -16,6 +16,7 @@ import { EMPTY_LISTS, LISTS_KEY, toggleRanked, toggleWatch, type Lists } from '.
 import { NO_FILTERS, type Filters } from './players';
 import { PlayerBrowser } from './PlayerBrowser';
 import { Rankings } from './Rankings';
+import { cycleTrust, TRUST_KEY, TrustContext, type TrustMap } from './trust';
 import { formationById } from './ranking-rules';
 
 type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; copy: Copy };
@@ -89,6 +90,14 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
   }), []);
   const onStar = useCallback((p: Player) => change((l) => toggleWatch(l, p)), [change]);
   const onRank = useCallback((p: Player) => change((l) => toggleRanked(l, p)), [change]);
+  // CT-8: trust levels, per player, kept in the browser.
+  const [trust, setTrust] = useState<TrustMap>(() => load(TRUST_KEY, {}));
+  const cycle = useCallback((id: number) => setTrust((t) => {
+    const next = cycleTrust(t, id);
+    save(TRUST_KEY, next);
+    return next;
+  }), []);
+  const trustValue = useMemo(() => ({ trust, cycle }), [trust, cycle]);
   const [browser, setBrowser] = useState<Filters | null>(null);
   const openBrowser = (patch: Partial<Filters>) => setBrowser((f) => ({ ...(f ?? NO_FILTERS), ...patch }));
   // CT-6: until the team's formation switch exists (CT-10), the line under the starters uses Cartola's default formation.
@@ -96,6 +105,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
 
   return (
     <LitClubsContext.Provider value={lit}>
+    <TrustContext.Provider value={trustValue}>
     <div className={`board${panel.pinned ? ' board--pinned' : ''}`} data-lit-clubs={[...lit].join(' ')}>
       <header className="top">
         <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} />
@@ -163,6 +173,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         <span>Dados do Cartola copiados em {whenText(copy.copiedAt)}.</span>
       </footer>
     </div>
+    </TrustContext.Provider>
     </LitClubsContext.Provider>
   );
 }
