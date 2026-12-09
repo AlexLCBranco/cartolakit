@@ -16,6 +16,7 @@ import { hasText, useNote, useNotesView } from './notes';
 import { NoteArea, NoteButton } from './NoteBox';
 import { TRUST_HELP, TRUST_WORD, useTrust, type Trust } from './trust';
 import { nextGame, num2 } from './players';
+import { useInTeam } from './Pitch';
 import { movePlayer, removePlayer, startersIn, startWithSuggested, suggested, type Formation, type ListKind } from './ranking-rules';
 
 interface Props {
@@ -50,6 +51,20 @@ const announcements = (copy: Copy): Announcements => ({
   onDragEnd: ({ active, over }) => (over ? `Você soltou ${nameOf(copy, active.id)}.` : `${nameOf(copy, active.id)} voltou para o lugar.`),
   onDragCancel: ({ active }) => `Você desistiu. ${nameOf(copy, active.id)} voltou para o lugar.`,
 });
+// CT-10: a click on a card puts the player on the pitch (or takes him off). A drag ends with a click on the card it
+// started from: that click is not a pick.
+let dragEndedAt = 0;
+const markDragEnd = () => { dragEndedAt = Date.now(); };
+function useTeamClick(p: Player) {
+  const { inTeam, toggle } = useInTeam(p.id);
+  const onClick = (e: { target: EventTarget; currentTarget: HTMLElement }) => {
+    const hit = (e.target as HTMLElement).closest('button, input, textarea, select, a');
+    if ((hit && e.currentTarget.contains(hit)) || Date.now() - dragEndedAt < 300) return;
+    toggle(p);
+  };
+  return { inTeam, onClick, toggle: () => toggle(p) };
+}
+
 const instructions = { draggable: 'Para pegar um jogador, aperte espaço ou Enter. Use as setas para mudar de lugar. Aperte espaço ou Enter de novo para soltar, ou Esc para desistir.' };
 
 export function Rankings({ copy, lists, onChange, formation, onOpenBrowser }: Props) {
@@ -85,6 +100,7 @@ export function Rankings({ copy, lists, onChange, formation, onOpenBrowser }: Pr
     setMoving({ ...moving, lists: movePlayer(moving.lists, from.position, moving.id, to.kind, to.index) });
   };
   const onDragEnd = (e: DragEndEvent) => {
+    markDragEnd();
     if (!moving) return;
     let next = moving.lists;
     const from = locate(next, e.active.id);
@@ -100,7 +116,7 @@ export function Rankings({ copy, lists, onChange, formation, onOpenBrowser }: Pr
   const onPeek = useCallback((p: Player | null, el?: HTMLElement) => setPeek(p && el ? { p, at: el.getBoundingClientRect() } : null), []);
 
   return (
-    <DndContext accessibility={{ announcements: announcements(copy), screenReaderInstructions: instructions }} sensors={sensors} collisionDetection={collision} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={() => setMoving(null)}>
+    <DndContext accessibility={{ announcements: announcements(copy), screenReaderInstructions: instructions }} sensors={sensors} collisionDetection={collision} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={() => { markDragEnd(); setMoving(null); }}>
       <div className="ranking-columns">
         {positions.map(([id, pos]) => {
           const position = Number(id);
@@ -253,14 +269,17 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
   const t = useTrust(p.id);
   const s = useSortableItem(p.id, t.cycle);
   const lit = useClubLit(p.club);
+  const team = useTeamClick(p);
   return (
     <li
       ref={s.ref}
       style={s.style}
-      className={`card${t.level ? ` trust--${t.level}` : ''}${s.isDragging ? ' card--dragging' : ''}${nextOut ? ' card--next' : ''}${lit ? ' card--lit' : ''}`}
+      className={`card${t.level ? ` trust--${t.level}` : ''}${s.isDragging ? ' card--dragging' : ''}${nextOut ? ' card--next' : ''}${lit ? ' card--lit' : ''}${team.inTeam ? ' card--in-team' : ''}`}
       data-testid="rank-card"
       data-player={p.id}
-      aria-label={`${number}º ${p.name}`}
+      data-in-team={team.inTeam}
+      aria-label={`${number}º ${p.name}${team.inTeam ? ', no seu time' : ''}`}
+      onClick={team.onClick}
       {...s.props}
     >
       <div className="card__top">
@@ -272,6 +291,7 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
       </div>
       <div className="card__tags">
         <TrustTag level={t.level} onCycle={t.cycle} />
+        <TeamButton name={p.name} inTeam={team.inTeam} onToggle={team.toggle} />
         {nextOut && <span className="card__next" data-testid="next-out" title="O primeiro da lista que ficou fora do time: é quem entra se um titular sair.">Próximo a entrar</span>}
       </div>
       <PlayerNumbers p={p} copy={copy} />
@@ -279,6 +299,23 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
     </li>
   );
 });
+
+/** CT-10: the button that puts a ranked player on the pitch, or says he is there and takes him off. */
+function TeamButton({ name, inTeam, onToggle }: { name: string; inTeam: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`team-button${inTeam ? ' team-button--on' : ''}`}
+      data-testid="team-button"
+      aria-pressed={inTeam}
+      title={inTeam ? `${name} está no seu time. Clique para tirar.` : `Põe ${name} no seu time, no primeiro lugar livre da posição dele.`}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={onToggle}
+    >
+      {inTeam ? 'No time ✓' : '+ Time'}
+    </button>
+  );
+}
 
 /** CT-7: a notable player in one short line (name, club, price, opponent), so many fit; pointing at it opens his numbers. */
 const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }: { p: Player; copy: Copy; onPeek: (p: Player | null, el?: HTMLElement) => void; onRemove: () => void }) {
@@ -291,14 +328,18 @@ const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }:
   const view = useNotesView();
   // A note's ✎ stays in view on the line; with no note it shows on pointing, beside ○ and ×.
   const hasNote = hasText(useNote(view.store, String(p.id))) || view.isOpen(p.id);
+  const team = useTeamClick(p);
   return (
     <li
       ref={s.ref}
       style={s.style}
-      className={`watch-card${t.level ? ` trust--${t.level}` : ''}${s.isDragging ? ' card--dragging' : ''}${lit ? ' card--lit' : ''}`}
+      className={`watch-card${t.level ? ` trust--${t.level}` : ''}${s.isDragging ? ' card--dragging' : ''}${lit ? ' card--lit' : ''}${team.inTeam ? ' card--in-team' : ''}`}
       data-testid="watch-card"
       data-player={p.id}
-      aria-label={`Notável: ${p.name}`}
+      data-in-team={team.inTeam}
+      title={team.inTeam ? 'Está no seu time. Clique para tirar.' : 'Clique para pôr no seu time.'}
+      aria-label={`Notável: ${p.name}${team.inTeam ? ', no seu time' : ''}`}
+      onClick={team.onClick}
       onPointerEnter={peek}
       onPointerLeave={() => onPeek(null)}
       onFocus={peek}

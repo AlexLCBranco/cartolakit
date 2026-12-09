@@ -9,20 +9,6 @@ Launch line: the Brasileirão starts on 2027-01-27. Batches A to G should be liv
 
 ## Ready
 
-### CT-10 — Your team on a pitch, live as you pick
-**In short:** A pitch beside the rankings shows your team at all times: click a ranked player and he is on it, with the formation, the money left and the captain.
-**Batch:** D
-
-From the owner, 2026-12-09: "a live lineup in the style of the cartola app with the field and the positions with the picks"; asked what "live" meant: "yeah live as u pick".
-- Pinned beside the rankings, both in view at once. Click a card: the player takes the first free place of his position. Click him on the pitch: he leaves. Players in the team are marked in the lists.
-- Formation switch with the formations from the rules settings (CT-2). A change keeps everyone who still fits and says who did not.
-- Always shown: the team's price, the budget and what is left; red when over. The budget is typed by the user (it differs per person), 100 by default at the start of a season.
-- Captain: one click on a player on the pitch.
-- The trust colour (CT-8) and the lineup mark (CT-4, CT-15) show on the pitch, so the risky places of the team are seen at a glance.
-- A full view of the pitch that looks good as the last shot of a video (CT-24).
-- Not in this item: live scores during the round.
-- Tests: place and remove; over budget turns red; formation change keeps who fits; one captain only.
-
 ### CT-11 — The bench, with the price rule checked for you
 **In short:** The bench has its own place by the pitch, and the app tells you at once when a reserve breaks Cartola's price rule.
 **Batch:** D

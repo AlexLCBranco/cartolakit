@@ -239,3 +239,63 @@ button.link { background: none; border: none; color: var(--accent); text-decorat
 .notepad__head h2 { margin: 0; }
 .notepad__help { margin: 0; font-size: 0.75rem; color: var(--muted); }
 .notepad .note-field { flex: 1; max-height: none; field-sizing: fixed; }
+
+/* CT-10: the team on the pitch */
+.team__bar { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem; }
+.team__bar h2 { flex: 1; margin: 0; }
+.team__formation { display: flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; color: var(--muted); }
+.team__formation select, .money__budget {
+  font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 0.2rem 0.4rem;
+}
+.money { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.9rem; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem; }
+.money b { color: var(--text); font-variant-numeric: tabular-nums; }
+.money label { display: flex; align-items: center; gap: 0.25rem; }
+.money__budget { width: 5rem; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.money__budget[aria-invalid='true'] { border-color: #e06c6c; }
+.money--over [data-testid='money-left'], .money--over [data-testid='money-left'] b, .money--over [data-testid='team-price'] { color: #ff7a7a; }
+.money__bad { color: #ff9a9a; flex-basis: 100%; }
+.team__message { margin: 0 0 0.35rem; padding: 0.3rem 0.5rem; border-radius: 6px; background: var(--warn-bg); color: var(--warn-text); font-size: 0.8rem; }
+.team__help { margin-top: 0.35rem; }
+.pitch { display: flex; flex-direction: column; justify-content: space-around; gap: 0.4rem; position: relative; min-height: 0; }
+.pitch__row { display: flex; justify-content: center; gap: 0.3rem; }
+.pitch__coach { position: absolute; left: 0.4rem; bottom: 0.4rem; }
+.slot {
+  position: relative; flex: 0 1 5.6rem; min-width: 0; min-height: 3.1rem; display: flex; flex-direction: column; align-items: center;
+  background: rgba(15, 18, 22, 0.85); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 6px; padding: 0.15rem 0.2rem;
+}
+.slot--empty { justify-content: center; border: 1px dashed #4a7a56; background: rgba(15, 18, 22, 0.35); color: #9cc7a6; font-size: 0.72rem; }
+.slot--captain { box-shadow: 0 0 0 2px var(--accent); }
+button.slot__player { background: none; border: none; padding: 0; display: flex; flex-direction: column; align-items: center; width: 100%; min-width: 0; }
+.slot__name { font-weight: 700; font-size: 0.78rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slot__meta { font-size: 0.66rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.slot__tags { display: flex; gap: 0.2rem; font-size: 0.6rem; }
+.slot__trust.trust-word--alta { color: var(--trust-alta); }
+.slot__trust.trust-word--media { color: var(--trust-media); }
+.slot__trust.trust-word--arriscado { color: var(--trust-arriscado); }
+.slot__early { color: #8be3b0; }
+button.slot__captain {
+  position: absolute; top: -0.45rem; right: -0.45rem; width: 1.15rem; height: 1.15rem; padding: 0; border-radius: 50%;
+  font-size: 0.65rem; font-weight: 700; line-height: 1; opacity: 0.55;
+}
+.slot:hover button.slot__captain, button.slot__captain:focus-visible { opacity: 1; }
+button.slot__captain--on { opacity: 1; background: var(--accent); color: #1a1205; border-color: var(--accent); }
+.card--in-team { box-shadow: inset 0 0 0 1px #3f8a58; }
+.watch-card.card--in-team .watch-card__name { color: #8be3b0; }
+button.team-button { font-size: 0.68rem; padding: 0 0.35rem; line-height: 1.3; }
+button.team-button--on { border-color: #3f8a58; color: #8be3b0; background: #12281d; }
+.pitch-big { position: fixed; inset: 0; z-index: 50; background: var(--bg); display: flex; flex-direction: column; padding: 1.25rem 2rem; gap: 0.75rem; }
+.pitch-big__bar { display: flex; align-items: center; gap: 1rem; }
+.pitch-big__bar h2 { flex: 1; margin: 0; font-size: 1.4rem; }
+.pitch-big__money { font-size: 1.2rem; font-weight: 700; }
+.pitch-big__money.money--over { color: #ff7a7a; }
+.pitch--big { flex: 1; }
+.pitch--big .pitch__row { gap: 1.5rem; }
+.pitch--big .slot { flex-basis: 10rem; min-height: 5rem; padding: 0.4rem; }
+.pitch--big .slot__name { font-size: 1.2rem; }
+.pitch--big .slot__meta, .pitch--big .slot__tags { font-size: 0.85rem; }
+.pitch--big .slot--empty { font-size: 1rem; }
+.pitch--big button.slot__captain { width: 1.8rem; height: 1.8rem; font-size: 1rem; }
+.slot__meta, .slot__tags { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot__tags { font-size: 0.56rem; }
+.pitch:not(.pitch--big) .slot__meta { font-size: 0.6rem; }
+.team__bar button { font-size: 0.78rem; padding: 0.2rem 0.5rem; }

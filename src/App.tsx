@@ -1,6 +1,6 @@
 // The one main screen (CT-3). Everything is in view at once while planning: the round's games on top (CT-4), the
 // ranking lists (CT-6), the team (CT-10) and the notepad (CT-9), plus a side panel that opens and can be pinned (CT-14).
-// This item draws the frame with empty, labelled places; the items above fill them.
+// CT-3 drew the frame with empty, labelled places; the items above fill them.
 // Every word on screen is Brazilian Portuguese (CLAUDE.md); tests/no-english.test.tsx checks it.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -20,6 +20,8 @@ import { createNotesStore, NOTEPAD_KEY, NOTES_KEY, NotesContext, PICKED_SLOT_KEY
 import { Notepad, NotesSwitch } from './NoteBox';
 import { cycleTrust, TRUST_KEY, TrustContext, type TrustMap } from './trust';
 import { formationById } from './ranking-rules';
+import { Pitch, TeamContext } from './Pitch';
+import { addPlayer, changeFormation, newTeam, removeFromTeam, setCaptain, TEAM_KEY, type Team } from './team';
 
 type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; copy: Copy };
 
@@ -126,13 +128,40 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
   };
   const [browser, setBrowser] = useState<Filters | null>(null);
   const openBrowser = (patch: Partial<Filters>) => setBrowser((f) => ({ ...(f ?? NO_FILTERS), ...patch }));
-  // CT-6: until the team's formation switch exists (CT-10), the line under the starters uses Cartola's default formation.
-  const formation = formationById(copy.defaultFormation);
+  // CT-10: the team on the pitch. Its formation also draws the line under the starters in the rankings (CT-6).
+  const [team, setTeam] = useState<Team>(() => load(TEAM_KEY, newTeam(copy)));
+  const [teamMessage, setTeamMessage] = useState<string | null>(null);
+  const byId = useMemo(() => new Map(copy.players.map((p) => [p.id, p])), [copy.players]);
+  const keepTeam = (next: Team) => {
+    setTeam(next);
+    save(TEAM_KEY, next);
+  };
+  const names = (ids: number[]) => ids.map((id) => byId.get(id)?.name ?? '?').join(', ');
+  const toggleInTeam = (p: Player) => {
+    if (team.players.includes(p.id)) {
+      keepTeam(removeFromTeam(team, p.id));
+      setTeamMessage(null);
+      return;
+    }
+    const r = addPlayer(team, p, byId, copy.positions);
+    const pos = copy.positions[p.position]?.name ?? '';
+    setTeamMessage(r.full ? `Não cabe mais ninguém de ${pos} no ${formationById(team.formation)?.name}. Tire alguém de ${pos} do campo primeiro.` : null);
+    if (!r.full) keepTeam(r.team);
+  };
+  const teamValue = { inTeam: new Set(team.players), toggle: toggleInTeam };
+  const onFormation = (id: number) => {
+    const r = changeFormation(team, id, byId, copy.positions);
+    keepTeam(r.team);
+    const name = formationById(id)?.name;
+    setTeamMessage(r.left.length === 0 ? null : r.left.length === 1 ? `${names(r.left)} saiu do time: não cabe no ${name}.` : `Saíram do time porque não cabem no ${name}: ${names(r.left)}.`);
+  };
+  const formation = formationById(team.formation);
 
   return (
     <LitClubsContext.Provider value={lit}>
     <TrustContext.Provider value={trustValue}>
     <NotesContext.Provider value={notesView}>
+    <TeamContext.Provider value={teamValue}>
     <div className={`board${panel.pinned ? ' board--pinned' : ''}`} data-lit-clubs={[...lit].join(' ')}>
       <header className="top">
         <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} />
@@ -170,12 +199,15 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         </section>
 
         <div className="side">
-          <section className="team" aria-label="Seu time">
-            <h2>Seu time</h2>
-            <div className="pitch">
-              <p className="placeholder">Aqui vai ficar o seu time, no campo.</p>
-            </div>
-          </section>
+          <Pitch
+            copy={copy}
+            team={team}
+            message={teamMessage}
+            onRemove={(id) => { keepTeam(removeFromTeam(team, id)); setTeamMessage(null); }}
+            onCaptain={(p) => keepTeam(setCaptain(team, p.id, p.position, copy.positions))}
+            onFormation={onFormation}
+            onBudget={(budget) => keepTeam({ ...team, budget })}
+          />
           <Notepad store={notepad} slot={slot} />
         </div>
 
@@ -198,6 +230,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         <span>Dados do Cartola copiados em {whenText(copy.copiedAt)}.</span>
       </footer>
     </div>
+    </TeamContext.Provider>
     </NotesContext.Provider>
     </TrustContext.Provider>
     </LitClubsContext.Provider>

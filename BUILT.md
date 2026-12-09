@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-10 — Your team on a pitch, live as you pick (v0.8.0)
+  Beside the rankings a pitch shows your team: click a card (or its "+ Time") and he takes a free place of his position, click him on the pitch and he leaves; the formation switch, what you have to spend (typed by you, 100 to start), the C for captain, trust colours and "Escalação antes" are on it, and "Ver campo grande" shows it full screen.
 - CT-9 — Notes: Pre / Live / Post on every card, and a notepad to yourself (v0.7.0)
   Every card has a ✎ that slides its note open under it (Antes, Ao vivo or Depois, following the round by itself unless you pick one), "Mostrar todas" / "Esconder todas" open or close them all, and the notepad on the right keeps notes only you see.
 - CT-8 — How much you trust each pick (v0.6.0)
