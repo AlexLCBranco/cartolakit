@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-24 — Made to be shown on video (v0.19.0)
+  "Modo apresentação" makes the cards and the team bigger, hides every button that changes something, and puts the site's name and address on the board and on the big pitch.
 - The games' "Escalação antes" tag stays on one line, so a wider font no longer hides a notable player (v0.18.1)
 - CT-20 — Round review: your rankings next to what happened, and your mistakes (v0.18.0)
   A past round's "Suas listas" shows each ranked and notable player's real score, marks a notable who beat someone on your list, and averages each trust level; any "Depois" note can be flagged "Foi um erro?", and the flagged notes make the "Suas lições" page, the latest three beside the notepad.

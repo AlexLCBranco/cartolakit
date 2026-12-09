@@ -4,6 +4,7 @@ import type { Copy, Game } from './data/copy';
 import { countdownText, kickoffText, lineupBeforeClose } from './games';
 import { clubChecked, type Starts } from './starts';
 import { RestLine } from './TeamWindow';
+import { usePresent } from './present';
 
 const pos = (n: number | null) => (n === null ? '' : `${n}º`);
 
@@ -35,6 +36,7 @@ function GameChip({ game, copy, onPoint, onPick, starts, onLineups, onClub }: { 
   const leave = () => onPoint([]);
   const pick = () => onPick([game.home, game.away]);
   const done = clubChecked(starts, game.home) && clubChecked(starts, game.away);
+  const present = usePresent();
   const name = (c: typeof home, n: number | null) => `${c?.name ?? '?'}${n === null ? '' : ` (${n}º)`}`;
   return (
     <li
@@ -69,7 +71,7 @@ function GameChip({ game, copy, onPoint, onPick, starts, onLineups, onClub }: { 
           Escalação antes
         </div>
       )}
-      <button
+      {!present && <button
         type="button"
         className={`game__lineups${early ? (done ? ' game__lineups--done' : ' game__lineups--ask') : ''}`}
         data-testid="lineups-button"
@@ -78,7 +80,7 @@ function GameChip({ game, copy, onPoint, onPick, starts, onLineups, onClub }: { 
         onKeyDown={(e) => e.stopPropagation()}
       >
         {early ? (done ? 'Escalação conferida ✓' : 'Conferir quem joga') : 'Escalações no X'}
-      </button>
+      </button>}
       {!game.valid && (
         <div className="badge badge--void" title="Este jogo não vale pontos nesta rodada do Cartola.">
           Não conta na rodada

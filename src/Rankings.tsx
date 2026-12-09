@@ -20,6 +20,7 @@ import { useInTeam } from './Pitch';
 import { CoachLine } from './Coach';
 import { isCoach } from './team';
 import { NotStartingFlag } from './Lineups';
+import { usePresent } from './present';
 import { probableStatus, movePlayer, removePlayer, startersIn, startWithSuggested, suggested, type Formation, type ListKind } from './ranking-rules';
 
 interface Props {
@@ -228,6 +229,10 @@ function useSortableItem(id: number, onTrustKey: () => void) {
 /** CT-8: the trust word on a card; a click moves it on (none → alta → média → arriscado → none). */
 function TrustTag({ level, onCycle, compact = false }: { level: Trust | undefined; onCycle: () => void; compact?: boolean }) {
   const help = level ? TRUST_HELP[level] : 'Você ainda não disse quanto confia nele.';
+  // CT-24: while presenting, the trust word is a plain label, and no word means no tag.
+  const present = usePresent();
+  if (present && !level) return null;
+  if (present) return <span className={`trust-tag trust-tag--${level}${compact ? ' trust-tag--compact' : ''}`} data-testid="trust" data-level={level} title={help}>{TRUST_WORD[level!]}</span>;
   return (
     <button
       type="button"
@@ -278,6 +283,7 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
   const s = useSortableItem(p.id, t.cycle);
   const lit = useClubLit(p.club);
   const team = useTeamClick(p);
+  const present = usePresent();
   return (
     <li
       ref={s.ref}
@@ -295,7 +301,7 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
         <span className="card__name">{p.name}</span>
         <span className="card__club">{copy.clubs[p.club]?.abbr ?? '?'}</span>
         <NoteButton id={p.id} name={p.name} />
-        <button type="button" className="card__remove" aria-label={`Tirar ${p.name} da lista`} title="Tirar da lista" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
+        {!present && <button type="button" className="card__remove" aria-label={`Tirar ${p.name} da lista`} title="Tirar da lista" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>}
       </div>
       <div className="card__tags">
         <TrustTag level={t.level} onCycle={t.cycle} />
@@ -311,6 +317,8 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
 
 /** CT-10: the button that puts a ranked player on the pitch, or says he is there and takes him off. */
 function TeamButton({ name, inTeam, onToggle }: { name: string; inTeam: boolean; onToggle: () => void }) {
+  const present = usePresent();
+  if (present) return null;
   return (
     <button
       type="button"
@@ -338,6 +346,7 @@ const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }:
   // A note's ✎ stays in view on the line; with no note it shows on pointing, beside ○ and ×.
   const hasNote = hasText(useNote(view.store, String(p.id))) || view.isOpen(p.id);
   const team = useTeamClick(p);
+  const present = usePresent();
   return (
     <li
       ref={s.ref}
@@ -363,11 +372,11 @@ const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }:
       <span className="watch-card__club">{copy.clubs[p.club]?.abbr ?? '?'}</span>
       <span className="watch-card__price" title="Preço, em cartoletas">{num2(p.price)}</span>
       <span className="watch-card__opp" title={g ? `Joga ${g.home ? 'em casa' : 'fora'} contra ${opp}` : 'Sem jogo nesta rodada'}>{opp ? `× ${opp}` : '—'}</span>
-      <span className="watch-card__actions">
+      {!present && <span className="watch-card__actions">
         {!t.level && <TrustTag level={undefined} onCycle={t.cycle} compact />}
         {!hasNote && <NoteButton id={p.id} name={p.name} />}
         <button type="button" className="card__remove" aria-label={`Tirar ${p.name} dos notáveis`} title="Tirar dos notáveis" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
-      </span>
+      </span>}
       {t.level && <TrustTag level={t.level} onCycle={t.cycle} compact />}
       {hasNote && <span className="watch-card__note"><NoteButton id={p.id} name={p.name} /></span>}
       <NoteArea id={p.id} name={p.name} />

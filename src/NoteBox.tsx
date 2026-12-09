@@ -1,6 +1,7 @@
 // CT-9: the note on a card (opened with its button, sliding open so the cards below move down and nothing is
 // covered), the board's notes switch, and the notepad. The field is typed in on the card, no pop-up, saved by itself.
 import type { KeyboardEvent, PointerEvent } from 'react';
+import { usePresent } from './present';
 import { hasText, SLOT_HELP, SLOT_WORD, SLOTS, useNote, useNotesView, type NotesStore, type Slot } from './notes';
 
 // Typing and selecting text in a note must never start a card drag (the card listens for both).
@@ -37,6 +38,9 @@ export function NoteButton({ id, name }: { id: number; name: string }) {
   const note = useNote(view.store, String(id));
   const open = view.isOpen(id);
   const has = hasText(note);
+  // CT-24: while presenting, notes show or hide only with the board's switch.
+  const present = usePresent();
+  if (present) return null;
   return (
     <button
       type="button"

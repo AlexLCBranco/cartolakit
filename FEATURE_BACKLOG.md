@@ -61,16 +61,6 @@ From the owner, 2026-12-09: "great for youtubers making their videos means free 
 - Needs CT-22's storage (a link must be kept on the server).
 - Tests: the notepad is not in the shared copy; "copiar para mim" makes an editable board; the link opens with no sign-in.
 
-### CT-24 — Made to be shown on video
-**In short:** A clean presentation look for screen recordings, with the site's name and address readable on the board.
-**Batch:** G
-
-From the owner, 2026-12-09: "i watched youtubers make videos and they dont use a nice interface with ranking players for the public"; "i watched the biggest ones and the quote cArToLa team and they just use their actual interface".
-- A "modo apresentação" switch: bigger cards, no edit controls in view, notes shown or hidden with the CT-9 switch.
-- The site's name and address sit on the board itself, readable in a compressed recording. The public name is not chosen yet (PROJECT.md, "Open decisions"): keep it in one place so it changes in one edit.
-- The pitch (CT-10) has a full view good enough to be a video's closing shot.
-- Tests: in presentation mode no edit control is visible; the name comes from the one setting.
-
 ### CT-25 — On a phone: open a shared ranking and pick a team from it
 **In short:** On a phone the site does one job well: open a ranking someone shared, pick your team from it within formation and budget, and copy it into Cartola.
 **Batch:** G

@@ -9,6 +9,7 @@ import { num2 } from './players';
 import { formationById, FORMATIONS } from './ranking-rules';
 import { TRUST_WORD, useTrust } from './trust';
 import { NotStartingFlag, useStarts } from './Lineups';
+import { Brand, usePresent } from './present';
 import { CAPTAIN_MULTIPLIER, isCoach, money, parseBudget, placesFor, STARTING_BUDGET, type Team } from './team';
 
 /** What the lists need to know about the team: who is on it, and the click that adds or takes off. */
@@ -45,19 +46,20 @@ export function Pitch(props: Props) {
   const { copy, team, message, onFormation, onBudget } = props;
   const byId = new Map(copy.players.map((p) => [p.id, p]));
   const m = money(team, byId);
+  const present = usePresent();
   return (
     <section className="team" aria-label="Seu time">
       <div className="team__bar">
         <h2>Seu time</h2>
-        <label className="team__formation">
+        {present ? <span className="team__formation" data-testid="formation-name">{formationById(team.formation)?.name}</span> : <label className="team__formation">
           <span>Formação</span>
           <select value={team.formation} disabled={props.readOnly} onChange={(e) => onFormation(Number(e.target.value))} aria-label="Formação do time" title="Quantos jogadores de cada posição entram no time.">
             {FORMATIONS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
           </select>
-        </label>
+        </label>}
         <button type="button" onClick={() => setBig(true)} title="Mostra o campo grande, na tela toda. Aperte Esc para voltar.">Ver campo grande</button>
       </div>
-      <Money key={m.budget} price={m.price} budget={m.budget} left={m.left} over={m.over} onBudget={onBudget} readOnly={props.readOnly} />
+      <Money key={m.budget} price={m.price} budget={m.budget} left={m.left} over={m.over} onBudget={onBudget} readOnly={props.readOnly} present={present} />
       {message && <p className="team__message" role="status" data-testid="team-message">{message}</p>}
       <Field {...props} />
       {team.players.length === 0 && !props.readOnly && <p className="placeholder team__help">Clique num jogador das suas listas para pôr ele no campo.</p>}
@@ -68,6 +70,7 @@ export function Pitch(props: Props) {
             <span className={`pitch-big__money${m.over ? ' money--over' : ''}`}>C$ {num2(m.price)}</span>
             <button type="button" onClick={() => setBig(false)}>Voltar</button>
           </div>
+          <div className="pitch-big__brand"><Brand /></div>
           <Field {...props} big />
         </div>
       )}
@@ -75,7 +78,7 @@ export function Pitch(props: Props) {
   );
 }
 
-function Money({ price, budget, left, over, onBudget, readOnly = false }: { price: number; budget: number; left: number; over: boolean; onBudget: (n: number) => void; readOnly?: boolean }) {
+function Money({ price, budget, left, over, onBudget, readOnly = false, present = false }: { price: number; budget: number; left: number; over: boolean; onBudget: (n: number) => void; readOnly?: boolean; present?: boolean }) {
   const [text, setText] = useState(num2(budget));
   const [bad, setBad] = useState(false);
   const commit = () => {
@@ -86,7 +89,7 @@ function Money({ price, budget, left, over, onBudget, readOnly = false }: { pric
   return (
     <div className={`money${over ? ' money--over' : ''}`} data-testid="money" data-over={over}>
       <span title="Quanto custam juntos os jogadores que estão no campo.">Time: <b data-testid="team-price">C$ {num2(price)}</b></span>
-      <label title={`Quanto você tem no Cartola para gastar, em cartoletas. Cada pessoa tem um valor. No começo da temporada todo mundo tem ${STARTING_BUDGET}.`}>
+      {present ? <span>Você tem: <b data-testid="budget-text">C$ {num2(budget)}</b></span> : <label title={`Quanto você tem no Cartola para gastar, em cartoletas. Cada pessoa tem um valor. No começo da temporada todo mundo tem ${STARTING_BUDGET}.`}>
         Você tem: C$
         <input
           className="money__budget"
@@ -99,7 +102,7 @@ function Money({ price, budget, left, over, onBudget, readOnly = false }: { pric
           onBlur={commit}
           onKeyDown={(e) => e.key === 'Enter' && commit()}
         />
-      </label>
+      </label>}
       <span data-testid="money-left">
         {over ? <>Passou: <b>C$ {num2(-left)}</b>. Tire alguém ou troque por um mais barato.</> : <>Sobra: <b>C$ {num2(left)}</b></>}
       </span>
@@ -166,6 +169,7 @@ function FilledSlot({ p, copy, captain, onRemove, onCaptain, readOnly }: { p: Pl
   const x = String(CAPTAIN_MULTIPLIER).replace('.', ',');
   const starts = useStarts();
   const swap = readOnly ? null : starts.swap(p);
+  const present = usePresent();
   return (
     <div className={`slot${t.level ? ` trust--${t.level}` : ''}${captain ? ' slot--captain' : ''}${lit ? ' card--lit' : ''}`} data-testid="slot" data-player={p.id}>
       <button type="button" className="slot__player" disabled={readOnly} title={readOnly ? p.name : `Clique para tirar ${p.name} do time.`} aria-label={readOnly ? p.name : `Tirar ${p.name} do time`} onClick={() => onRemove(p.id)}>
@@ -182,7 +186,8 @@ function FilledSlot({ p, copy, captain, onRemove, onCaptain, readOnly }: { p: Pl
           Trocar por {swap.name}
         </button>
       )}
-      {!coach && (
+      {!coach && present && captain && <span className="slot__captain slot__captain--on" data-testid="captain-mark" title={`O capitão ganha ${x} vezes os pontos dele.`}>C</span>}
+      {!coach && !present && (
         <button
           type="button"
           className={`slot__captain${captain ? ' slot__captain--on' : ''}`}

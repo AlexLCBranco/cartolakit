@@ -30,6 +30,7 @@ import { LessonsBox, LessonsPage } from './LessonsView';
 import { clubsToCheck, isFlagged, startsFor, STARTS_KEY, swapFor, toggleStart, type Starts } from './starts';
 import { LineupCheck, StartsContext, type StartsView } from './Lineups';
 import { TeamWindow } from './TeamWindow';
+import { Brand, PRESENT_KEY, PresentContext, PresentToggle } from './present';
 
 type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; copy: Copy };
 
@@ -128,7 +129,17 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
   useLayoutEffect(() => { nowRef.current = now; });
   const board = rounds.boards[rounds.current]!;
   const frozen = isFrozen(board, now);
+  // CT-24: presentation mode, remembered; while it is on, every change to the board is refused.
+  const [present, setPresent] = useState(() => load(PRESENT_KEY, { on: false }).on);
+  const presentRef = useRef(present);
+  useLayoutEffect(() => { presentRef.current = present; });
+  const changePresent = (on: boolean) => {
+    setPresent(on);
+    save(PRESENT_KEY, { on });
+  };
+  const locked = frozen || present;
   const update = useCallback((f: (b: RoundBoard) => RoundBoard) => setRounds((r) => {
+    if (presentRef.current) return r;
     const next = changeBoard(r, f, nowRef.current);
     if (!next) return r;
     saveRounds(next);
@@ -162,8 +173,8 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
     slot,
     isOpen: (id) => opened[id] ?? allOpen,
     toggle: (id) => setOpened((o) => ({ ...o, [id]: !(o[id] ?? allOpen) })),
-    locked: (s) => frozen && s === 'pre',
-  }), [notes, slot, opened, allOpen, frozen]);
+    locked: (s) => present || (frozen && s === 'pre'),
+  }), [notes, slot, opened, allOpen, frozen, present]);
   const showAll = (open: boolean) => {
     setAllOpen(open);
     setOpened({});
@@ -176,7 +187,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
   const keepTeam = (next: Team) => update((b) => ({ ...b, team: next }));
   const names = (ids: number[]) => ids.map((id) => byId.get(id)?.name ?? '?').join(', ');
   const toggleInTeam = (p: Player) => {
-    if (frozen) return;
+    if (locked) return;
     if (team.players.includes(p.id)) {
       keepTeam(removeFromTeam(team, p.id));
       setTeamMessage(null);
@@ -222,9 +233,12 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
     <NotesContext.Provider value={notesView}>
     <TeamContext.Provider value={teamValue}>
     <StartsContext.Provider value={startsView}>
-    <div className={`board${panel.pinned ? ' board--pinned' : ''}${frozen ? ' board--frozen' : ''}`} data-frozen={frozen ? 'true' : 'false'} data-lit-clubs={[...lit].join(' ')}>
+    <PresentContext.Provider value={present}>
+    <div className={`board${panel.pinned ? ' board--pinned' : ''}${frozen ? ' board--frozen' : ''}${present ? ' board--present' : ''}`} data-frozen={frozen ? 'true' : 'false'} data-present={present ? 'true' : 'false'} data-lit-clubs={[...lit].join(' ')}>
       <header className="top">
         <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} starts={starts} onLineups={setLineupGame} onClub={setClubWindow} />
+        {present && <Brand />}
+        <PresentToggle on={present} onChange={changePresent} />
         <button type="button" className="panel-toggle" aria-expanded={panelShown} onClick={togglePanel} title="Abre e fecha a tabela do campeonato (tecla T).">
           {panelShown ? 'Fechar tabela' : 'Tabela'}
         </button>
@@ -250,29 +264,29 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         <section className="rankings" aria-label="Suas listas">
           <div className="rankings__bar">
             <h2>Suas listas</h2>
-            {!browser && !frozen && <button type="button" onClick={() => openBrowser({})}>Ver todos os jogadores</button>}
-            <PastRoundsButton count={pastRounds(rounds, now).length} />
+            {!browser && !locked && <button type="button" onClick={() => openBrowser({})}>Ver todos os jogadores</button>}
+            {!present && <PastRoundsButton count={pastRounds(rounds, now).length} />}
             <NotesSwitch slot={slot} auto={slot === phase && !(picked && picked.phase === phase)} onSlot={(s) => pickSlot({ slot: s, phase })} onAuto={() => pickSlot(null)} onAll={showAll} />
           </div>
-          {browser && !frozen && (
+          {browser && !locked && (
             <PlayerBrowser copy={copy} lists={lists} filters={browser} onFilters={setBrowser} onStar={onStar} onRank={onRank} onClose={() => setBrowser(null)} />
           )}
-          <Rankings copy={copy} lists={lists} onChange={change} readOnly={frozen} formation={formation} onOpenBrowser={(position) => openBrowser({ position, clubs: [] })} />
+          <Rankings copy={copy} lists={lists} onChange={change} readOnly={locked} formation={formation} onOpenBrowser={(position) => openBrowser({ position, clubs: [] })} />
         </section>
 
         <div className="side">
           <Pitch
             copy={copy}
             team={team}
-            readOnly={frozen}
+            readOnly={locked}
             message={teamMessage}
             onRemove={(id) => { keepTeam(removeFromTeam(team, id)); setTeamMessage(null); }}
             onCaptain={(p) => keepTeam(setCaptain(team, p.id, p.position, copy.positions))}
             onFormation={onFormation}
             onBudget={(budget) => update((b) => ({ ...b, team: { ...b.team, budget } }))}
           />
-          <Notepad store={notepad} slot={slot} />
-          <LessonsBox items={latestLessons} />
+          {!present && <Notepad store={notepad} slot={slot} />}
+          {!present && <LessonsBox items={latestLessons} />}
         </div>
 
         {panelShown && (
@@ -280,7 +294,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         )}
       </main>
 
-      {lineupGame && <LineupCheck copy={copy} game={lineupGame} lists={lists} starts={starts} onTick={tick} onClose={() => setLineupGame(null)} />}
+      {lineupGame && !present && <LineupCheck copy={copy} game={lineupGame} lists={lists} starts={starts} onTick={tick} onClose={() => setLineupGame(null)} />}
       {clubWindow !== null && <TeamWindow copy={copy} club={clubWindow} now={now} onClose={() => setClubWindow(null)} />}
 
       <footer className="foot">
@@ -288,6 +302,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         <span>Dados do Cartola copiados em {whenText(copy.copiedAt)}.</span>
       </footer>
     </div>
+    </PresentContext.Provider>
     </StartsContext.Provider>
     </TeamContext.Provider>
     </NotesContext.Provider>
