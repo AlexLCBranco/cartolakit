@@ -34,17 +34,6 @@ From the owner, 2026-12-09: "i had a rl power rankings to decide how to use that
 - Any position is allowed.
 - Tests: usable / not usable follows the team; the same card edited in one list changes in the other.
 
-### CT-19 — Results page: how your round went
-**In short:** After the round, a page shows your team on the pitch with every score, the captain's bonus, any bench swap, your total, and a space to write your own summary.
-**Batch:** F
-
-From the owner, 2026-12-09: "1st tab = results which was a screenshot of my lineup with the scores and whatever i decided was funny to insert in there to summarize how i did".
-- The frozen team with each player's final score from Cartola (shown, never computed by us), the captain's multiplied score, bench swaps that happened, and the total.
-- A free text box for the owner's summary: text and emoji (images are I-3).
-- One line on the luxury reserve: did he come in, whom he replaced, points gained (CT-30 adds the season view).
-- This page can be shared like a ranking (CT-23).
-- Tests: the total equals Cartola's total for a saved 2026 team from the fixtures.
-
 ### CT-20 — Round review: your rankings next to what happened, and your mistakes
 **In short:** After the round, every ranked and notable player shows his real score beside where you put him, and you can flag a decision as a mistake so it is listed with your lessons.
 **Batch:** F

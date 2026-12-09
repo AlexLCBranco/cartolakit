@@ -45,6 +45,8 @@ export interface RoundBoard {
   clubs?: Record<string, string>;
   /** Position id → its name ("Goleiro"). */
   positions?: Record<string, string>;
+  /** Position id → Cartola's short name ("gol", "tec"): where each one stands on the pitch. */
+  abbrs?: Record<string, string>;
   /** CT-21: the round's games, saved with the round (with final scores once the copy has them). */
   games?: Game[];
   /** CT-19/CT-20: the final scores, saved once read. */
@@ -86,15 +88,19 @@ function newBoard(key: string, from: Pick<RoundBoard, 'lists' | 'trust' | 'team'
 }
 
 /** Everyone on a board, from the copy, for the archive. */
-function peopleOf(b: RoundBoard, copy: Pick<Copy, 'players' | 'clubs' | 'positions'>): Pick<RoundBoard, 'people' | 'clubs' | 'positions'> {
+function peopleOf(b: RoundBoard, copy: Pick<Copy, 'players' | 'clubs' | 'positions'>): Pick<RoundBoard, 'people' | 'clubs' | 'positions' | 'abbrs'> {
   const ids = new Set([...Object.values(b.lists.ranked).flat(), ...Object.values(b.lists.watch).flat(), ...b.team.players]);
   const people: Record<string, Person> = { ...b.people };
   for (const p of copy.players) if (ids.has(p.id) && !people[p.id]) people[p.id] = { name: p.name, club: p.club, position: p.position };
   const clubs: Record<string, string> = { ...b.clubs };
   for (const c of Object.values(copy.clubs)) clubs[c.id] ??= c.abbr;
   const positions: Record<string, string> = { ...b.positions };
-  for (const [id, p] of Object.entries(copy.positions)) positions[id] ??= p.name;
-  return { people, clubs, positions };
+  const abbrs: Record<string, string> = { ...b.abbrs };
+  for (const [id, p] of Object.entries(copy.positions)) {
+    positions[id] ??= p.name;
+    abbrs[id] ??= p.abbr;
+  }
+  return { people, clubs, positions, abbrs };
 }
 
 /**

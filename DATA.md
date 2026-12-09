@@ -77,6 +77,10 @@ the best team of the round and the average score. **Recheck when the 2027 market
   11 teams checked. So a swap can be inferred (luxury reserve in `atletas`; or a reserve-list player who did not
   play while a same-position player in `atletas` did), but it is not marked. In the 11 teams checked there was no
   ordinary bench swap (a starter who did not play, replaced), so that case was not seen directly.
+- Found by CT-19 (2026-12-09): in the saved round 5 team, the coach Luis Zubeldía has 9.15 on the team page but 9.9
+  in `/atletas/pontuados/5` (RULES.md's coach formula also gives 9.9). The 11 players match exactly. The results
+  page uses the round scores, so for that team it shows 108.10 where Cartola's team page says 107.35. Why the team
+  page differs was not found; recheck with a 2027 team.
 
 ### 8. Status in the last hour
 Off-season: nothing moves. Recheck in round 1 of 2027 by saving `/atletas/mercado` twice in the last hour before

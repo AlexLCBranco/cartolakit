@@ -8,6 +8,7 @@ import { whenText } from './format';
 import { createNotesStore, useNote, type NotesStore } from './notes';
 import { fetchRoundFile } from './data/round-files';
 import { kickoffText } from './games';
+import { RoundResultView } from './ResultView';
 import { changeAfterClose, loadRounds, notesKeyOf, pastRounds, saveRounds, type RoundBoard, type Rounds } from './rounds';
 
 export const ARCHIVE_HASH = '#rodadas';
@@ -75,11 +76,11 @@ export function Archive({ copy, now, roundKey }: { copy: Copy; now: number; roun
   );
 }
 
-type Tab = 'lists' | 'games';
-const TABS: { id: Tab; label: string }[] = [{ id: 'lists', label: 'Suas listas' }, { id: 'games', label: 'Jogos' }];
+type Tab = 'result' | 'lists' | 'games';
+const TABS: { id: Tab; label: string }[] = [{ id: 'result', label: 'Resultado' }, { id: 'lists', label: 'Suas listas' }, { id: 'games', label: 'Jogos' }];
 
 function ArchivedRound({ board, onChange }: { board: RoundBoard; onChange: (f: (r: Rounds) => Rounds) => void }) {
-  const [tab, setTab] = useState<Tab>('lists');
+  const [tab, setTab] = useState<Tab>('result');
   const notes = useMemo(() => createNotesStore(notesKeyOf(board.key)), [board.key]);
   useEffect(() => notes.listen(), [notes]);
   // The round's final numbers: read once from our copy, then kept with the round (the archive then works offline).
@@ -105,6 +106,7 @@ function ArchivedRound({ board, onChange }: { board: RoundBoard; onChange: (f: (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>{t.label}</button>
         ))}
       </div>
+      {tab === 'result' && <RoundResultView board={board} waiting={!board.final && !asked} onSummary={(summary) => onChange((r) => changeAfterClose(r, board.key, { summary }))} />}
       {tab === 'lists' && <FrozenLists board={board} notes={notes} />}
       {tab === 'games' && <RoundGames board={board} waiting={!board.final && !asked} />}
     </section>

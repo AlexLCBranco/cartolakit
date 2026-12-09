@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-19 — Results page: how your round went (v0.17.0)
+  A past round opens on "Resultado": your team on a pitch with each player's score from Cartola, the captain's score × 1,5 and the total, plus a box for your own summary; the bench swap and luxury reserve lines wait for the bench (CT-11).
 - CT-21 — The round's games with their results (v0.16.0)
   A past round's "Jogos" tab shows its ten games with the final scores, kept in your browser so it opens with the network off.
 - CT-18 — The round is frozen when the market closes (v0.15.0)

@@ -402,3 +402,14 @@ button.league__club:hover, button.league__club:focus-visible { border-color: var
 .frozen-row__note { flex-basis: 100%; margin: 0.1rem 0 0; font-size: 0.85rem; white-space: pre-wrap; }
 .games--archive { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .game__score { padding: 0 0.4rem; font-size: 1.05rem; }
+/* CT-19: a past round's result. */
+.result__body { display: grid; grid-template-columns: minmax(0, 40rem) 1fr; gap: 1.25rem; align-items: start; }
+.result__pitch { min-height: 26rem; padding: 0.75rem; border-radius: 10px; }
+.result__points { font-size: 1.05rem; }
+.result__sum { margin: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.result__sum dt { font-weight: 600; }
+.result__sum dd { margin: 0.1rem 0 0; }
+.result__total dd { font-size: 1.6rem; font-weight: 700; }
+.result__how { margin: 0; font-size: 0.85rem; }
+.result__summary { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 1rem; max-width: 50rem; }
+.result__summary textarea { min-height: 6rem; font: inherit; padding: 0.5rem; border-radius: 6px; background: var(--surface-2); color: inherit; border: 1px solid var(--line); }
