@@ -175,7 +175,7 @@ button.card__remove:hover { color: var(--text); }
 
 /* CT-7: notable players, one short line each so many fit; pointing at one opens his numbers beside it. */
 .watch-card {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto 2.6rem 3.1rem 1rem; align-items: baseline; gap: 0.3rem;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 2.6rem 3.1rem 1rem; align-items: baseline; column-gap: 0.3rem;
   font-size: 0.78rem; line-height: 1.15; padding: 0.12rem 0.25rem; border-radius: 4px; color: var(--text);
   cursor: grab; touch-action: none; user-select: none;
 }
