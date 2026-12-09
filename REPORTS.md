@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch E: CT-17
+
+- Built CT-17 (v0.14.0): click a club's name on a game or in the table. A window shows its last 5 and next 3 games in every competition, and two numbers: days of rest before this round's game and days until the next game. Each game shows them small too: "FLA 3d → 42d · CHA 8d → –".
+- I took "days since the last game" to mean the rest before this round's game, not days since today. Tell me if you meant today.
+- Games come from ESPN (as footykit does), copied by our timer every 6 hours (about 41 calls), never from the browser. ESPN's plain schedule jumps to 2027 for clubs that already have 2027 games, so the copy asks for the year by name (DATA.md).
+- Fix found by the tests: the rest lines made the game boxes taller, so only 23 notables fit. Now it is one line and the boxes are tighter, so 25 fit again.
+- Test fix: the table test sometimes pressed T before the page was listening. It now retries.
+- To test by hand: whether the rest line and the window read well (only you can judge that). No live site yet (no Cloudflare keys, SETUP.md), so there was no live check.
+- Batches still waiting: D (CT-11 and CT-12 blocked), F, G, H.
+
 ## 2026-12-09 — Batch E: CT-14, CT-15, CT-16
 
 - Built CT-14 (v0.11.0): "Tabela" or the T key slides in the full table (points, games, wins, draws, losses, goal difference), computed from every 2026 result; each club shows this round's opponent, home or away. Clubs level on points keep Cartola's own order, so no tiebreak rule was written from memory; the computed places match Cartola's for all 20 clubs.
