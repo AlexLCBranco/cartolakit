@@ -2,6 +2,15 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch H: none built (CT-26, CT-27, CT-30 newly blocked)
+
+- Nothing built, so there is no new version and nothing to test by hand.
+- Blocked CT-26: CT-1 found no list of the most selected players (it saw a 404 in the off-season). Someone has to look again when the 2027 market opens.
+- Blocked CT-27 with a question for you: lineups are public, but the site is plain files refreshed by a timer, and each visitor's followed teams live only in their own browser. Do you want server code on Cloudflare that asks Cartola once per team per round (each name search would be a Globo call made by a visitor), or should it wait for accounts (CT-22)?
+- Blocked CT-30: waits for CT-11 (your luxury reserve needs the bench) and CT-27.
+- CT-28 and CT-29 were already blocked (odds source; minimum to valorize).
+- No batch can be built now. Every Ready item waits for you: RULES.md (CT-11), the Supabase keys (CT-22), the odds source (CT-28), CT-27's question, or the 2027 market (CT-26, CT-29).
+
 ## 2026-12-09 — Batch G: CT-24
 
 - Built CT-24 (v0.19.0): "Modo apresentação" (top right) makes the cards and the team bigger, hides every button that changes something (and the notepad and lessons, which are yours only), and refuses every change while on. Notes show or hide with the notes switch. The site's name and address sit on the board and on "Ver campo grande".

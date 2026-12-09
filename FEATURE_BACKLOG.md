@@ -76,6 +76,7 @@ From the owner, 2026-12-09: "since this is a planning tool i think t5he phone op
 ### CT-26 — Most selected players of the round
 **In short:** The round's archive keeps the list of the most selected players, saved by itself.
 **Batch:** H
+Blocked: does Cartola give the most selected list once the 2027 market opens? CT-1 found no feed: in the off-season `/mercado/destaques` answered 404 and the logged-in one 401 (DATA.md, question 5). Someone has to look again when the 2027 market opens, before this can be built.
 
 From the owner, 2026-12-09: "4th tab was the most selected players which were screenshots of the tab cartola had for it for every day of the week but that became just a screenshot of the final most selected players".
 - If CT-1 (question 5) found a feed: save it at the market's close into the round's archive. If it can be read while the market is open, save it once a day too and show the day-by-day change (it costs nothing extra on the timer).
@@ -86,6 +87,7 @@ From the owner, 2026-12-09: "4th tab was the most selected players which were sc
 ### CT-27 — Teams you follow
 **In short:** You keep a list of other people's teams, friends, rivals, well-known players, and each round's archive saves what they picked and scored.
 **Batch:** H
+Blocked: how should a followed team's lineup reach the site? The lineups are public (DATA.md, question 6), but the site is plain files that a GitHub timer refreshes every 3 hours, and each visitor's followed teams are kept only in their own browser. So the timer cannot know which teams to copy, and the browser may not call Cartola. One way: add server code on Cloudflare that asks Cartola for a team once per round and keeps the answer, but each name search would then be a call to Globo made by a visitor. The other way: wait for accounts, so the timer can read every followed team from Supabase. Which one? waits for cartolakit CT-22
 
 From the owner, 2026-12-09: "5th tab was screenshots of teams that i thot were relevant so the main cartola players my friends and whoever i was directly competing against".
 - Add a team by searching its name (if CT-1, question 6, found a public search and lineups with no login). After the market closes, each followed team's lineup, captain, bench and score is saved into the round's archive.
@@ -117,6 +119,7 @@ From the owner, 2026-12-09: other apps give for free "the minimum for a player t
 ### CT-30 — Did the luxury reserve pay off, over the season
 **In short:** A season view counts how often your luxury reserve came in and how many points it gained, by position.
 **Batch:** H
+Blocked: waits for cartolakit CT-11, CT-27 (your luxury reserve is only known once the bench exists, CT-11; the followed teams' line needs CT-27)
 
 Claude's proposal on 2026-12-09 after the owner said of using it on fullbacks "which is stupid but sometimes it randomly pays off"; the owner did not object.
 - From the archived rounds (CT-19): per position, how many times the luxury reserve came in and the points gained in total.
