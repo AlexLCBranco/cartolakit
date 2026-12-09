@@ -64,7 +64,8 @@ Cloudflare's free plan for the site, Supabase's free plan for accounts and saved
   finds too expensive for a Brazil-only site. It also takes this site off the request budget shared by his other apps.
 - Why Cloudflare: plain files are free and unlimited, server code gets 100,000 requests a day free, and the first
   paid step is about $5 a month. That it allows a money-making site on the free plan comes from a third-party
-  comparison: Cloudflare's own terms were not read (CT-3 reads them).
+  comparison; CT-3 read Cloudflare's own terms on 2026-12-09 and found no clause against it (Self-Serve
+  Subscription Agreement), but a site on a free plan may not take card payments itself (section 2.2.1(h)).
 - Why not Netlify: commercial use is allowed, but the free plan has 300 credits a month and suspends the site for
   the rest of the month when they run out, the worst failure for a site that lives on spikes from videos.
 - Supabase free: 0.5 GB, 50,000 monthly users, two projects, paused after a week with no activity (CT-22 adds a

@@ -1,0 +1,51 @@
+# Publishes the site to Cloudflare (PROJECT.md, "Hosting"), with a fresh copy of Cartola's data:
+# - on every push to main (after the tests pass), and
+# - every 3 hours, to refresh the copy (CLAUDE.md, "Cartola's data": as slow as the features allow).
+# Why GitHub's timer and not Cloudflare's: a Cloudflare timer runs server code, which cannot change the plain files
+# the site is made of; serving the copy from server code would make every visit count against the free plan's
+# 100,000 requests a day. Plain files are free and unlimited, so the copy is built into the site, and each run is
+# 4 requests to Cartola, whatever the number of visitors.
+# Needs the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID and the variable SITE_URL (SETUP.md).
+# Until they exist, this workflow skips the publish step and says so.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tests (pushes only)
+        if: github.event_name == 'push'
+        run: npm run typecheck && npm test
+      - name: Copy Cartola's data
+        run: npm run snapshot
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+      - run: npm run build
+      - name: Publish to Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Cloudflare is not set up yet (SETUP.md): nothing was published."
+            exit 0
+          fi
+          npx --yes wrangler@4 deploy

@@ -1,0 +1,137 @@
+// The one main screen (CT-3). Everything is in view at once while planning: the round's games on top (CT-4), the
+// ranking lists (CT-6), the team (CT-10) and the notepad (CT-9), plus a side panel that opens and can be pinned (CT-14).
+// This item draws the frame with empty, labelled places; the items above fill them.
+// Every word on screen is Brazilian Portuguese (CLAUDE.md); tests/no-english.test.tsx checks it.
+
+import { useCallback, useEffect, useState } from 'react';
+import { COPY_PATH, isStale, type Copy } from './data/copy';
+import { whenText } from './format';
+import { load, save } from './storage';
+import { SiteVersion } from './SiteVersion';
+import { BUILD_INFO } from './build-info';
+
+type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; copy: Copy };
+
+export function App() {
+  const [state, setState] = useState<State>({ kind: 'loading' });
+  const fetchCopy = useCallback(() => {
+    setState({ kind: 'loading' });
+    fetch(COPY_PATH, { cache: 'no-cache' })
+      .then((r) => (r.ok ? (r.json() as Promise<Copy>) : Promise.reject(new Error(String(r.status)))))
+      .then((copy) => setState({ kind: 'ready', copy }))
+      .catch(() => setState({ kind: 'failed' }));
+  }, []);
+  useEffect(fetchCopy, [fetchCopy]);
+
+  return (
+    <>
+      {state.kind === 'ready' ? (
+        <Board copy={state.copy} now={Date.now()} />
+      ) : (
+        <div className="center-message" role={state.kind === 'failed' ? 'alert' : 'status'}>
+          {state.kind === 'loading' ? (
+            'Carregando…'
+          ) : (
+            <>
+              <p>Não conseguimos carregar os dados agora.</p>
+              <p>Tente de novo daqui a pouco.</p>
+              <button type="button" onClick={fetchCopy}>Tentar de novo</button>
+            </>
+          )}
+        </div>
+      )}
+      <SiteVersion {...BUILD_INFO} />
+    </>
+  );
+}
+
+interface Panel { open: boolean; pinned: boolean }
+
+export function Board({ copy, now }: { copy: Copy; now: number }) {
+  const [panel, setPanel] = useState<Panel>(() => load('panel:v1', { open: false, pinned: false }));
+  const changePanel = (next: Panel) => {
+    setPanel(next);
+    save('panel:v1', next);
+  };
+  useEffect(() => {
+    document.title = `${copy.roundName} · Planeje seu time`;
+  }, [copy.roundName]);
+
+  const stale = isStale(copy, now);
+  const positions = Object.entries(copy.positions).sort(([a], [b]) => Number(a) - Number(b));
+  const panelShown = panel.open || panel.pinned;
+
+  return (
+    <div className={`board${panel.pinned ? ' board--pinned' : ''}`}>
+      <header className="top">
+        <section className="games-strip" aria-label="Jogos da rodada">
+          <h2>Jogos da {copy.roundName}</h2>
+          <p className="placeholder">Aqui vão aparecer os jogos da rodada.</p>
+        </section>
+        <button type="button" className="panel-toggle" aria-expanded={panelShown} onClick={() => changePanel({ ...panel, open: !panelShown, pinned: panelShown ? false : panel.pinned })}>
+          {panelShown ? 'Fechar tabela' : 'Tabela'}
+        </button>
+      </header>
+
+      {(stale || copy.gameOver) && (
+        <div className="notices">
+          {stale && (
+            <p className="notice notice--stale" role="status" data-testid="stale-notice">
+              Estes dados são de {whenText(copy.copiedAt)}. Faz tempo que o Cartola não responde. Você está vendo a última cópia que temos.
+            </p>
+          )}
+          {copy.gameOver && (
+            <p className="notice" data-testid="season-over">
+              A temporada {copy.season} acabou. Você está vendo a última rodada ({copy.roundName}).
+            </p>
+          )}
+        </div>
+      )}
+
+      <main className="main">
+        <section className="rankings" aria-label="Suas listas">
+          <h2>Suas listas</h2>
+          <div className="ranking-columns">
+            {positions.map(([id, p]) => (
+              <section key={id} className="ranking-column" aria-label={p.name}>
+                <h3>{p.name}</h3>
+                <p className="placeholder">Lista vazia por enquanto.</p>
+              </section>
+            ))}
+          </div>
+        </section>
+
+        <div className="side">
+          <section className="team" aria-label="Seu time">
+            <h2>Seu time</h2>
+            <div className="pitch">
+              <p className="placeholder">Aqui vai ficar o seu time, no campo.</p>
+            </div>
+          </section>
+          <section className="notepad" aria-label="Suas anotações">
+            <h2>Suas anotações</h2>
+            <p className="placeholder">Aqui você vai poder escrever notas para você mesmo.</p>
+          </section>
+        </div>
+
+        {panelShown && (
+          <aside className="side-panel" aria-label="Tabela do campeonato">
+            <div className="side-panel__bar">
+              <h2>Tabela do campeonato</h2>
+              <button type="button" aria-pressed={panel.pinned} onClick={() => changePanel({ open: true, pinned: !panel.pinned })}>
+                {panel.pinned ? 'Soltar' : 'Fixar'}
+              </button>
+              <button type="button" onClick={() => changePanel({ open: false, pinned: false })}>Fechar</button>
+            </div>
+            <p className="placeholder">A tabela do campeonato vai aparecer aqui.</p>
+          </aside>
+        )}
+      </main>
+
+      <footer className="foot">
+        <span>Site não oficial. Não é da Globo nem do Cartola.</span>
+        <span>Dados do Cartola copiados em {whenText(copy.copiedAt)}.</span>
+      </footer>
+    </div>
+  );
+}

@@ -1,0 +1,5 @@
+# Cloudflare static assets headers. The version and the data copy must never be cached for long.
+/version.json
+  Cache-Control: no-cache
+/data/*
+  Cache-Control: public, max-age=300

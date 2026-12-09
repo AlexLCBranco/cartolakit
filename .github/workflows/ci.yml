@@ -1,0 +1,47 @@
+# Tests on every push and pull request: version and lists check (pushes only), lint, typecheck, unit tests, build, e2e.
+# Every test runs on the saved files in fixtures/, never on Cartola's live data.
+name: CI
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request: {}
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2 # check-version compares HEAD with its parent
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check-version
+        if: github.event_name == 'push'
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run snapshot:fixtures
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report

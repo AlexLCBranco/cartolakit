@@ -5,7 +5,13 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-3 — The site's skeleton: Portuguese, one screen, a timed copy of Cartola's data (v0.1.0)
+  The main screen opens in Portuguese with labelled places for the games, the six lists, the team and the notes, read from our own copy of Cartola's data; it goes online once you do the steps in `SETUP.md`.
 - CT-2 — The rules, written down from Cartola's own pages (no app version yet)
   `RULES.md` lists each rule with its source and what was not found; please read it once and correct it.
 - CT-1 — Check what Cartola's data gives us, and keep a copy of 2026 (no app version yet)
   Cartola's data answers with no login; the whole 2026 season is saved, and `DATA.md` answers the nine questions.
+
+### Internal
+
+- Backlog notes: CT-4 blocked (the lineup mark's rule), CT-5 waits for CT-4

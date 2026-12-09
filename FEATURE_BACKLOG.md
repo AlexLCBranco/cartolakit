@@ -9,23 +9,6 @@ Launch line: the Brasileirão starts on 2027-01-27. Batches A to G should be liv
 
 ## Ready
 
-### CT-3 — The site's skeleton: Portuguese, one screen, a timed copy of Cartola's data
-**In short:** The site opens in Portuguese on one screen with the places for the rankings, the team, the games and the notes, fed by our own copy of Cartola's data.
-**Batch:** B
-
-From the owner, 2026-12-09: "im not looking to substitute the website completely i want to create a better interface where people plan out their teams as a starter"; "its in portuguese of course i did shit in english but there cant be english on the website"; "i always had that btab open so i was always looking at my options my team the slate the odds the standings my notes".
-- Same code stack and project layout as footykit (CT-1's answer), with this repo's own `scripts/check-lists.mjs`, `/version.json`, version bump and tests as CLAUDE.md asks.
-- Hosting is Cloudflare's free plan, not Vercel (owner, 2026-12-09: "vercel is way too expensive for a brazilian only thing"; asked whether to write down "Cloudflare for hosting, Supabase for accounts": "yeah write it somewhere cause ill just end up forgetting"). Reasons and what is unchecked: PROJECT.md, "Hosting". Before setting it up, read Cloudflare's own terms and confirm the free plan allows a site that earns money and has a scheduled timer; if either is not true, stop and add a `Blocked:` line with the question.
-- The copy of Cartola's data is published as plain files, so a visit costs no server request (plain files are free and unlimited on Cloudflare; server code is capped at 100,000 requests a day). The timer that refreshes the copy is Cloudflare's if the free plan has one, otherwise a free GitHub scheduled job.
-- Write `SETUP.md`: the exact clicks the owner must do once (create the Cloudflare account, connect this repo), in plain words. Anything only the owner can do is listed in the report.
-- Every word on screen is Brazilian Portuguese: buttons, empty states, errors, page titles, link previews. Code, comments and these lists stay in English. A test fails if a known English word shows on a page.
-- Cartola's data is copied by our server on a timer and every visitor is served from that copy (CLAUDE.md, "Cartola's data"). When the copy is old or Cartola is down, the page says so in plain words and shows the last copy.
-- One main screen, no page switching while planning: a thin strip of the round's games on top (CT-4), the ranking lists (CT-6), the team (CT-10) and the notepad (CT-9) all in view at the owner's full-size window, and a side panel that opens and can be pinned (CT-14). This item draws the frame with empty, labelled places.
-- A small "não oficial" line: the site is not Globo's and says so.
-- Page titles change with the page (owner's rule for every app).
-- Until CT-22, everything a visitor makes is saved in his browser.
-- Tests: the page loads from the fixtures with no network; the stale-copy message shows when the copy is old; no English on screen.
-
 ### CT-4 — The round's games, always on screen
 **In short:** A thin strip across the top shows the round's ten games at all times, with kickoff, each club's place in the table, and a mark on the games whose lineups come out before the market closes.
 **Batch:** B

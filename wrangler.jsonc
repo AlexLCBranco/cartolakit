@@ -1,0 +1,8 @@
+// Cloudflare: the site is plain files only (no server code), so every visit is free and unlimited.
+// Published by .github/workflows/deploy.yml.
+{
+  "send_metrics": false,
+  "name": "cartolakit",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" }
+}
