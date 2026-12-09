@@ -9,19 +9,6 @@ Launch line: the Brasileirão starts on 2027-01-27. Batches A to G should be liv
 
 ## Ready
 
-### CT-6 — Power rankings: six lists you drag
-**In short:** Six lists side by side, one per position plus the coach, where you drag players up and down to rank them, with a line showing who starts and who is next out.
-**Batch:** C
-
-From the owner, 2026-12-09: "raking them with a boardkit like list system i think that has potential"; "so there are 5 major positions plus a coach right those were the 'power rankings'"; "i made them in excel so a boardkit type list would facilitate a lot of shit and moving around and prettyness"; "i had a next out feature for every position". Asked if "next out" is the first ranked player who did not make the eleven: "thats what i meant yeah".
-- Lists: goleiro, laterais, zagueiros, meias, atacantes, técnico. Reuse boardkit's drag and drop if CT-1 says it can be; otherwise the same feel.
-- A card shows the numbers of a browser row (CT-5). Drag to rerank; the position numbers update on their own. Cards drag between a ranking and its watchlist (CT-7).
-- Lists start empty, with one button "começar com 10 sugeridos" (Claude's proposal: the ten highest averages among probable starters of that position; the owner did not object).
-- The line: above it are the starters, as many as the formation uses for that position; the first card under it is labelled next out ("próximo a entrar"). Changing the formation (CT-10) moves the line.
-- A next out who could not sit on the bench (CT-11's price rule) says so on his card.
-- Ranked cards are big enough to read in a screen recording (CT-24).
-- Tests: dragging reorders and renumbers; the line follows the formation; the next out label is on the right card.
-
 ### CT-7 — Notable players: a bigger list under each ranking
 **In short:** Under each ranking there is a larger, compact list of players worth watching, which you move in and out of the ranking by dragging.
 **Batch:** C

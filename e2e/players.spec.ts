@@ -19,11 +19,11 @@ test('open from a list, filter, star and rank; the lists keep them after a reloa
   await expect(page.getByRole('region', { name: 'Zagueiro' }).getByTestId('watch-list')).toHaveText('★ Brítez');
   await row.getByRole('button', { name: 'Pôr Brítez na sua lista' }).click();
   await expect(row.getByRole('button', { name: 'Tirar Brítez da sua lista' })).toHaveText('✓ Na lista');
-  await expect(page.getByRole('region', { name: 'Zagueiro' }).getByTestId('ranked-list')).toHaveText('Brítez');
+  await expect(page.getByRole('region', { name: 'Zagueiro' }).getByTestId('rank-card').locator('.card__name')).toHaveText(['Brítez']);
   await expect(row.getByRole('button', { name: /Brítez como notável/ })).toBeDisabled();
 
   await page.reload();
-  await expect(page.getByRole('region', { name: 'Zagueiro' }).getByTestId('ranked-list')).toHaveText('Brítez');
+  await expect(page.getByRole('region', { name: 'Zagueiro' }).getByTestId('rank-card').locator('.card__name')).toHaveText(['Brítez']);
 });
 
 test('clicking a game shows only its two clubs, until "Ver todos os times"; with every player listed, all of the screen is still in view', async ({ page }) => {

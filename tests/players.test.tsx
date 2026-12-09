@@ -117,7 +117,7 @@ describe('the browser on the board', () => {
     expect(row(101995).dataset.where).toBe('ranked');
     expect(within(row(101995)).getByRole('button', { name: 'Tirar Brítez da sua lista' }).textContent).toBe('✓ Na lista');
     expect(within(row(101995)).getByRole('button', { name: 'Marcar Brítez como notável' })).toHaveProperty('disabled', true);
-    expect(within(screen.getByRole('region', { name: 'Zagueiro' })).getByTestId('ranked-list').textContent).toBe('Brítez');
+    expect(within(screen.getByRole('region', { name: 'Zagueiro' })).getAllByTestId('rank-card').map((c) => c.querySelector('.card__name')?.textContent)).toEqual(['Brítez']);
   });
 
   it('the filters work together on screen', () => {

@@ -89,6 +89,7 @@ on a slow timer (CLAUDE.md, "Cartola's data").
 
 ### Also found
 - `/esquemas`: the seven formations with players per position (3-4-3, 3-5-2, 4-3-3, 4-4-2, 4-5-1, 5-3-2, 5-4-1).
+  `/mercado/status` names Cartola's default one: `esquema_default_id` 4 (4-4-2) in 2026; the copy keeps it as `defaultFormation` (CT-6).
 - `/clubes`: clubs with crests (`escudos` 60/45/30 px).
 - Not found (404): `/mercado/destaques`, `/mercado/selecao`, `/rodada/<n>/partidas`.
 

@@ -46,6 +46,8 @@ export interface Copy {
   gameOver: boolean;
   /** The market's close for the current round, ISO; null when Cartola gives none. */
   marketClose: string | null;
+  /** Cartola's own default formation (`esquema_default_id`, an id of the rules file's formations); null when it gives none. */
+  defaultFormation: number | null;
   positions: Record<string, { name: string; abbr: string }>;
   statuses: Record<string, string>;
   clubs: Record<string, Club>;
@@ -60,6 +62,7 @@ interface RawStatus {
   nome_rodada?: string;
   game_over: boolean;
   fechamento?: { timestamp?: number };
+  esquema_default_id?: number;
 }
 interface RawClub { id: number; nome: string; abreviacao: string; nome_fantasia?: string; escudos?: Record<string, string> }
 interface RawGame {
@@ -112,6 +115,7 @@ export function makeCopy(raw: RawCartola, copiedAt: Date): Copy {
     roundName: raw.status.nome_rodada ?? `Rodada ${raw.games.rodada}`,
     gameOver: raw.status.game_over,
     marketClose: typeof close === 'number' ? new Date(close * 1000).toISOString() : null,
+    defaultFormation: num(raw.status.esquema_default_id),
     positions: Object.fromEntries(Object.entries(raw.market.posicoes).map(([id, p]) => [id, { name: p.nome, abbr: p.abreviacao }])),
     statuses: Object.fromEntries(Object.entries(raw.market.status).map(([id, s]) => [id, s.nome])),
     clubs,

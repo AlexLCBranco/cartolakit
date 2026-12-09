@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-6 — Power rankings: six lists you drag (v0.4.0)
+  Each position has big cards you drag to reorder (the numbers follow), a line under the starters of the formation (4-4-2, Cartola's default, until the team's formation switch exists) with the next card marked "Próximo a entrar", and a "Começar com 10 sugeridos" button on an empty list.
 - CT-5 — Player browser with a star (v0.3.0)
   "Ver todos os jogadores" (or "+ Jogadores" on a list, or a click on a game) opens every player with his numbers and game; the star puts him in that position's notables, "Pôr na lista" in its list, and it stays open while you add.
 - CT-4 — The round's games, always on screen (v0.2.0)
