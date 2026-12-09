@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import rules from '../rules/cartola-rules.json';
 import type { Copy, Player } from './data/copy';
+import { num2 } from './players';
 
 const DIVISOR: number = rules.coach.pointsDivisor;
 const WIN_BONUS: number = rules.coach.winBonus;
@@ -31,6 +32,24 @@ const place = (n: number | null) => (n === null ? '' : ` (${n}º)`);
 /** "FLA (1º) joga em casa contra VAS (17º)". */
 export const coachGameText = (g: CoachGame) => `${g.club}${place(g.clubPos)} joga ${g.home ? 'em casa' : 'fora'} contra ${g.opponent}${place(g.opponentPos)}`;
 
+/** "Jogadores do FLA nas últimas 5 rodadas: 4,12 pontos por jogo, em média." */
+export function recentText(copy: Pick<Copy, 'clubRecent' | 'clubs'>, club: number): string {
+  const recent = copy.clubRecent;
+  const name = copy.clubs[club]?.abbr ?? '?';
+  if (!recent) return 'Ainda não temos os pontos das últimas rodadas.';
+  const c = recent.byClub[club];
+  const n = recent.rounds.length;
+  const when = n === 1 ? 'na última rodada' : `nas últimas ${n} rodadas`;
+  if (!c) return `Os jogadores do ${name} não pontuaram ${when}.`;
+  return `Jogadores do ${name} ${when}: ${num2(c.average)} pontos por jogo, em média.`;
+}
+
+function RecentLine({ copy, club }: { copy: Copy; club: number }) {
+  const r = copy.clubRecent;
+  const help = r ? `Conta só quem entrou em campo, sem o técnico. Rodadas ${r.rounds[0]} a ${r.rounds[r.rounds.length - 1]}.` : undefined;
+  return <p className="coach__recent" data-testid="coach-recent" title={help}>{recentText(copy, club)}</p>;
+}
+
 /** The coach's rule in plain Portuguese: what a 5-year-old reads when he taps "Como ele pontua?". */
 export const COACH_RULE: readonly string[] = [
   'O técnico ganha pontos pelo time dele inteiro.',
@@ -49,6 +68,7 @@ export function CoachLine({ p, copy }: { p: Player; copy: Copy }) {
         {g ? coachGameText(g) : <span className="muted">O clube dele não joga nesta rodada.</span>}
         {g && !g.valid && <span className="muted"> · não conta</span>}
       </p>
+      <RecentLine copy={copy} club={p.club} />
       <button
         type="button"
         className="coach__rule-button"

@@ -2,6 +2,13 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — CT-13 follow-up: the club's last 5 rounds
+
+- Your answer: "last 5 rounds". Built (v0.10.0): the coach's card says, for example, "Jogadores do FLA nas últimas 5 rodadas: 3,98 pontos por jogo, em média".
+- It counts the last 5 finished rounds (a round still being played does not count), every player of the club who went on the field, not the coach. Pointing at the line names the rounds.
+- Our copy now reads those 5 rounds' scores too: 9 calls to Cartola every 3 hours instead of 4. If they do not answer, the card says "Ainda não temos os pontos das últimas rodadas." and the rest still updates.
+- Tested against the saved 2026 scores, counted separately. Nothing to test by hand. Still no live site (`SETUP.md`).
+
 ## 2026-12-09 — Batch D: CT-10, CT-13
 
 - Built CT-10 (v0.8.0): a pitch beside the rankings. Click a card (or its "+ Time") and he takes the first free place of his position; click him on the pitch and he leaves. Players in the team are marked in the lists. The formation switch keeps who fits and names who left; the rankings' starters line follows it. Price, "Você tem" (typed by you, 100 from the rules file) and what is left, red when over. "C" makes one captain (never the coach). Trust colours and "Escalação antes" show on the pitch; "Ver campo grande" shows it full screen (Esc to go back).

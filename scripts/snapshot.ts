@@ -1,11 +1,11 @@
 // Writes our copy of Cartola's data to public/data/cartola.json, which the build publishes as a plain file.
-//   npm run snapshot            asks Cartola (4 requests); the deploy timer runs this every 3 hours
+//   npm run snapshot            asks Cartola (4 requests, plus 5 for the last rounds' scores); the deploy timer runs this every 3 hours
 //   npm run snapshot:fixtures   builds the same file from fixtures/2026 (tests and local runs: no network)
 // If Cartola does not answer, it keeps the copy the live site already has (SITE_URL), with its old time, so the page
 // says the copy is old. With no copy to keep, it fails and nothing is deployed: the live site keeps its last copy.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { makeCopy, COPY_PATH, FIXTURE_COPIED_AT, type Copy, type RawCartola } from '../src/data/copy.ts';
+import { makeCopy, COPY_PATH, FIXTURE_COPIED_AT, recentRounds, type Copy, type RawCartola, type RawScores } from '../src/data/copy.ts';
 
 const OUT = `public${COPY_PATH}`;
 const API = 'https://api.cartola.globo.com';
@@ -19,7 +19,8 @@ const save = (copy: Copy) => {
 function fromFixtures(): Copy {
   const read = (f: string) => JSON.parse(readFileSync(`fixtures/2026/${f}`, 'utf8'));
   const status = read('mercado_status.json');
-  return makeCopy({ status, market: read('atletas_mercado.json'), games: read(`partidas/${status.rodada_atual}.json`), clubs: read('clubes.json') }, FIXTURE_COPIED_AT);
+  const scores = recentRounds(status).map((r) => read(`pontuados/${r}.json`) as RawScores);
+  return makeCopy({ status, market: read('atletas_mercado.json'), games: read(`partidas/${status.rodada_atual}.json`), clubs: read('clubes.json'), scores }, FIXTURE_COPIED_AT);
 }
 
 async function fromCartola(): Promise<Copy> {
@@ -30,7 +31,14 @@ async function fromCartola(): Promise<Copy> {
     return r.json();
   };
   const [status, market, games, clubs] = await Promise.all([get('/mercado/status'), get('/atletas/mercado'), get('/partidas'), get('/clubes')]);
-  return makeCopy({ status, market, games, clubs } as RawCartola, new Date());
+  // The last rounds' scores (CT-13). If one does not answer, the coach card says so; the rest of the copy still goes out.
+  let scores: RawScores[] | undefined;
+  try {
+    scores = (await Promise.all(recentRounds(status).map((r) => get(`/atletas/pontuados/${r}`)))) as RawScores[];
+  } catch (e) {
+    console.error(`snapshot: no recent scores (${(e as Error).message})`);
+  }
+  return makeCopy({ status, market, games, clubs, scores } as RawCartola, new Date());
 }
 
 if (process.argv.includes('--fixtures')) save(fromFixtures());

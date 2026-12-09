@@ -307,3 +307,4 @@ button.coach__rule-button { font-size: 0.68rem; padding: 0 0.35rem; line-height:
 .coach__rule { flex-basis: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 0.3rem 0.45rem; font-size: 0.75rem; }
 .coach__rule p { margin: 0 0 0.2rem; }
 .coach__rule p:last-child { margin: 0; }
+.coach__recent { margin: 0; font-size: 0.72rem; color: var(--muted); flex-basis: 100%; }

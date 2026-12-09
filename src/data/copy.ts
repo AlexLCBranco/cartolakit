@@ -37,6 +37,25 @@ export interface Player {
   games: number;
   lastScore: number;
 }
+/** CT-13: how the club's players scored lately, for the coach card. */
+export interface ClubRecent {
+  /** The finished rounds counted, oldest first. */
+  rounds: number[];
+  /** Club id → the average score of its players who went on the field (coaches left out), and how many scores that is. */
+  byClub: Record<string, { average: number; scores: number }>;
+}
+
+/** The owner's answer on CT-13 (2026-12-09): "recent" means the last 5 rounds. */
+export const RECENT_ROUNDS = 5;
+
+/** The last finished rounds: the current one counts only once the season is over (its scores are final then). */
+export function recentRounds(status: { rodada_atual: number; game_over: boolean }, count = RECENT_ROUNDS): number[] {
+  const last = status.game_over ? status.rodada_atual : status.rodada_atual - 1;
+  const out: number[] = [];
+  for (let r = Math.max(1, last - count + 1); r <= last; r++) out.push(r);
+  return out;
+}
+
 export interface Copy {
   /** When our timer last got an answer from Cartola. */
   copiedAt: string;
@@ -53,6 +72,8 @@ export interface Copy {
   clubs: Record<string, Club>;
   games: Game[];
   players: Player[];
+  /** null when Cartola's scores could not be read (an old copy may not have it at all). */
+  clubRecent?: ClubRecent | null;
 }
 
 // Cartola's raw answers, only the fields we read.
@@ -88,11 +109,33 @@ interface RawPlayer {
   jogos_num: number;
   pontos_num: number;
 }
+/** `/atletas/pontuados/<round>` (DATA.md, question 7). */
+export interface RawScores {
+  rodada: number;
+  atletas: Record<string, { pontuacao: number; posicao_id: number; clube_id: number; entrou_em_campo?: boolean }>;
+}
 export interface RawCartola {
   status: RawStatus;
   market: { atletas: RawPlayer[]; posicoes: Record<string, { nome: string; abreviacao: string }>; status: Record<string, { nome: string }> };
   games: { rodada: number; partidas: RawGame[] };
   clubs: Record<string, RawClub>;
+  /** The scores of the last finished rounds (recentRounds); missing when Cartola did not give them. */
+  scores?: RawScores[];
+}
+
+/** Per club, the average score of its players who went on the field in these rounds. The coach is not a player. */
+export function clubRecent(scores: readonly RawScores[], coachPosition: number | null): ClubRecent {
+  const sum: Record<string, { total: number; scores: number }> = {};
+  for (const round of scores) {
+    for (const a of Object.values(round.atletas)) {
+      if (a.posicao_id === coachPosition || a.entrou_em_campo === false) continue;
+      const c = (sum[a.clube_id] ??= { total: 0, scores: 0 });
+      c.total += a.pontuacao;
+      c.scores += 1;
+    }
+  }
+  const byClub = Object.fromEntries(Object.entries(sum).map(([id, c]) => [id, { average: Math.round((c.total / c.scores) * 100) / 100, scores: c.scores }]));
+  return { rounds: scores.map((s) => s.rodada).sort((a, b) => a - b), byClub };
 }
 
 /** Cartola writes times as "2026-12-02 21:30:00" in Brasília time (UTC−3, no daylight saving since 2019). */
@@ -108,6 +151,7 @@ export function makeCopy(raw: RawCartola, copiedAt: Date): Copy {
     clubs[c.id] = { id: c.id, name: c.nome_fantasia || c.nome, abbr: c.abreviacao, crest: c.escudos?.['60x60'] ?? '' };
   }
   const close = raw.status.fechamento?.timestamp;
+  const coach = Object.entries(raw.market.posicoes).find(([, p]) => p.abreviacao === 'tec')?.[0];
   return {
     copiedAt: copiedAt.toISOString(),
     season: raw.status.temporada,
@@ -144,6 +188,7 @@ export function makeCopy(raw: RawCartola, copiedAt: Date): Copy {
       games: p.jogos_num,
       lastScore: p.pontos_num,
     })),
+    clubRecent: raw.scores && raw.scores.length > 0 ? clubRecent(raw.scores, coach === undefined ? null : Number(coach)) : null,
   };
 }
 

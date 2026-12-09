@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- Coach card: how his club's players scored in the last 5 rounds (v0.10.0)
+  The coach's card adds "Jogadores do FLA nas últimas 5 rodadas: 3,98 pontos por jogo, em média" (only players who went on the field, not the coach).
 - CT-13 — The coach card (v0.9.0)
   A coach's card says his club and its place in the table, whom it plays and where ("FLA (1º) joga em casa contra VAS (17º)"), and "Como ele pontua?" opens the rule in plain words with a worked example.
 - CT-10 — Your team on a pitch, live as you pick (v0.8.0)
