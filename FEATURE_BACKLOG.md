@@ -9,16 +9,6 @@ Launch line: the Brasileirão starts on 2027-01-27. Batches A to G should be liv
 
 ## Ready
 
-### CT-7 — Notable players: a bigger list under each ranking
-**In short:** Under each ranking there is a larger, compact list of players worth watching, which you move in and out of the ranking by dragging.
-**Batch:** C
-
-From the owner, 2026-12-09: "i would have a secondary way larger list with players that i were worth mentioning fopr research cause i would insert their scores later on".
-- One watchlist per position, filled from the star (CT-5) or by dragging a ranked card down.
-- Compact cards (name, club, price, opponent) so about thirty fit on screen; pointing at one shows the full numbers.
-- The scores the owner typed in by hand come by themselves after the round (CT-20).
-- Tests: drag both ways; a starred player lands in the right position's list.
-
 ### CT-8 — How much you trust each pick
 **In short:** Every card can be marked with how much you trust it, shown as a colour and a word.
 **Batch:** C

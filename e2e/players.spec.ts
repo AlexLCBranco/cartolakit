@@ -16,7 +16,7 @@ test('open from a list, filter, star and rank; the lists keep them after a reloa
   const row = browser.locator('[data-player="101995"]');
   await expect(browser.getByTestId('player-row')).toHaveCount(1);
   await row.getByRole('button', { name: 'Marcar Brítez como notável' }).click();
-  await expect(page.getByRole('region', { name: 'Zagueiro' }).getByTestId('watch-list')).toHaveText('★ Brítez');
+  await expect(page.getByRole('region', { name: 'Zagueiro' }).getByTestId('watch-card').locator('.watch-card__name')).toHaveText(['Brítez']);
   await row.getByRole('button', { name: 'Pôr Brítez na sua lista' }).click();
   await expect(row.getByRole('button', { name: 'Tirar Brítez da sua lista' })).toHaveText('✓ Na lista');
   await expect(page.getByRole('region', { name: 'Zagueiro' }).getByTestId('rank-card').locator('.card__name')).toHaveText(['Brítez']);

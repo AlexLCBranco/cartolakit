@@ -101,10 +101,10 @@ describe('the browser on the board', () => {
     open();
     fireEvent.click(within(row(101995)).getByRole('button', { name: 'Marcar Brítez como notável' }));
     expect(row(101995).dataset.where).toBe('watch');
-    expect(within(screen.getByRole('region', { name: 'Zagueiro' })).getByText('★ Brítez')).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Zagueiro' })).getByTestId('watch-card').dataset.player).toBe('101995');
     fireEvent.click(within(row(101995)).getByRole('button', { name: 'Tirar Brítez dos notáveis' }));
     expect(row(101995).dataset.where).toBe('');
-    expect(within(screen.getByRole('region', { name: 'Zagueiro' })).queryByText('★ Brítez')).toBeNull();
+    expect(within(screen.getByRole('region', { name: 'Zagueiro' })).queryByTestId('watch-card')).toBeNull();
   });
 
   it('a ranked player shows as ranked, cannot be starred, and is kept after a reload', () => {

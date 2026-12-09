@@ -39,7 +39,7 @@ test('start with 10 suggested, drag to rerank, drag down to the notables and bac
   // The first starter goes down to the notables: the next out moves up into the eleven.
   await drag(page, cards.nth(0), meia.getByTestId('watch-list'));
   await expect(cards).toHaveCount(9);
-  await expect(meia.getByTestId('watch-card')).toHaveText([`★ ${before[2]}`]);
+  await expect(meia.getByTestId('watch-card').locator('.watch-card__name')).toHaveText([before[2]!]);
   await expect(cards.nth(4).getByTestId('next-out')).toBeVisible();
   await expect(cards.nth(4).locator('.card__name')).toHaveText(before[5]!);
 

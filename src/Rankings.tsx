@@ -2,9 +2,9 @@
 // position's notable players (CT-7) and back. A line splits the starters (as many as the formation uses) from the
 // rest; the first card under it is the next out, "próximo a entrar". Drag and drop: @dnd-kit, the library and
 // pattern boardkit uses (DATA.md): cross-list moves in onDragOver, the drop is saved once, on onDragEnd.
-import { memo, useState, type ReactNode } from 'react';
+import { memo, useCallback, useState, type ReactNode } from 'react';
 import {
-  closestCorners, DndContext, pointerWithin, DragOverlay, KeyboardSensor, PointerSensor, useDroppable, useSensor, useSensors,
+  closestCorners, DndContext, pointerWithin, DragOverlay, KeyboardSensor, PointerSensor, useDndMonitor, useDroppable, useSensor, useSensors,
   type Announcements, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent, type UniqueIdentifier,
 } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -93,6 +93,8 @@ export function Rankings({ copy, lists, onChange, formation, onOpenBrowser }: Pr
     if (next !== lists) onChange(() => next);
   };
   const dragged = moving ? byId.get(moving.id) : undefined;
+  const [peek, setPeek] = useState<{ p: Player; at: DOMRect } | null>(null);
+  const onPeek = useCallback((p: Player | null, el?: HTMLElement) => setPeek(p && el ? { p, at: el.getBoundingClientRect() } : null), []);
 
   return (
     <DndContext accessibility={{ announcements: announcements(copy), screenReaderInstructions: instructions }} sensors={sensors} collisionDetection={collision} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={() => setMoving(null)}>
@@ -132,23 +134,32 @@ export function Rankings({ copy, lists, onChange, formation, onOpenBrowser }: Pr
               </DropList>
               <h4 title="Jogadores que você quer acompanhar. Arraste um para cima para pôr na lista.">Notáveis</h4>
               <DropList id={containerId('watch', id)} ids={watch.map((p) => p.id)} className="watch-list" testId="watch-list" label={`Notáveis de ${pos.name}`}>
-                {watch.map((p) => <SortableWatch key={p.id} p={p} />)}
+                {watch.map((p) => <SortableWatch key={p.id} p={p} copy={copy} onPeek={onPeek} onRemove={() => onChange((l) => removePlayer(l, position, p.id))} />)}
                 {watch.length === 0 && <p className="placeholder">Ninguém aqui ainda. Use a estrela ☆ ou arraste um jogador para cá.</p>}
               </DropList>
             </section>
           );
         })}
       </div>
+      {peek && !moving && <Peek p={peek.p} at={peek.at} copy={copy} />}
       <DragOverlay className="drag-overlay">{dragged ? <div className="card card--overlay"><span className="card__name">{dragged.name}</span></div> : null}</DragOverlay>
     </DndContext>
   );
 }
 
 function DropList({ id, ids, className, testId, label, children }: { id: string; ids: number[]; className: string; testId: string; label: string; children: ReactNode }) {
-  const { setNodeRef, isOver } = useDroppable({ id });
+  const { setNodeRef, isOver, node } = useDroppable({ id });
+  // While a card is dragged, the list keeps its height: a list that loses its card must not shrink and move the
+  // other list under the pointer.
+  const [frozen, setFrozen] = useState<number | null>(null);
+  useDndMonitor({
+    onDragStart: () => setFrozen(node.current?.offsetHeight ?? null),
+    onDragEnd: () => setFrozen(null),
+    onDragCancel: () => setFrozen(null),
+  });
   return (
     <SortableContext id={id} items={ids} strategy={verticalListSortingStrategy}>
-      <ol ref={setNodeRef} className={`${className}${isOver ? ' drop--over' : ''}`} data-testid={testId} aria-label={label}>
+      <ol ref={setNodeRef} style={frozen === null ? undefined : { minHeight: frozen }} className={`${className}${isOver ? ' drop--over' : ''}`} data-testid={testId} aria-label={label}>
         {children}
       </ol>
     </SortableContext>
@@ -180,11 +191,36 @@ function useSortableItem(id: number) {
   return { ref: setNodeRef, style: { transform: CSS.Transform.toString(transform), transition }, props: { ...attributes, ...listeners }, isDragging };
 }
 
+/** The numbers of a browser row (CT-5): on a ranked card, and in the box that opens over a notable player (CT-7). */
+export function PlayerNumbers({ p, copy }: { p: Player; copy: Copy }) {
+  const g = nextGame(copy, p.club);
+  const opp = g ? copy.clubs[g.opponent]?.abbr ?? '?' : '';
+  return (
+    <>
+      <dl className="card__stats">
+        <div><dt title="Quanto custa, em cartoletas (C$)">C$</dt><dd>{num2(p.price)}</dd></div>
+        <div><dt title="Quantos pontos ele fez por jogo, em média">Média</dt><dd>{num2(p.average)}</dd></div>
+        <div><dt title="Em quantos jogos ele entrou">Jogos</dt><dd>{p.games}</dd></div>
+        <div><dt title="Quantos pontos ele fez no último jogo">Última</dt><dd>{num2(p.lastScore)}</dd></div>
+      </dl>
+      <div className="card__game">
+        {g ? (
+          <span>
+            {g.home ? 'Em casa' : 'Fora'}, contra {opp}{g.opponentPos === null ? '' : ` (${g.opponentPos}º)`}
+            {!g.valid && <span className="muted"> · não conta</span>}
+          </span>
+        ) : (
+          <span className="muted">sem jogo</span>
+        )}
+        <span className="card__status">{copy.statuses[p.status] ?? '?'}</span>
+      </div>
+    </>
+  );
+}
+
 const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRemove }: { p: Player; copy: Copy; number: number; nextOut: boolean; onRemove: () => void }) {
   const s = useSortableItem(p.id);
   const lit = useClubLit(p.club);
-  const g = nextGame(copy, p.club);
-  const opp = g ? copy.clubs[g.opponent]?.abbr ?? '?' : '';
   return (
     <li
       ref={s.ref}
@@ -202,32 +238,52 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
         <button type="button" className="card__remove" aria-label={`Tirar ${p.name} da lista`} title="Tirar da lista" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
       </div>
       {nextOut && <span className="card__next" data-testid="next-out" title="O primeiro da lista que ficou fora do time: é quem entra se um titular sair.">Próximo a entrar</span>}
-      <dl className="card__stats">
-        <div><dt title="Quanto custa, em cartoletas (C$)">C$</dt><dd>{num2(p.price)}</dd></div>
-        <div><dt title="Quantos pontos ele fez por jogo, em média">Média</dt><dd>{num2(p.average)}</dd></div>
-        <div><dt title="Em quantos jogos ele entrou">Jogos</dt><dd>{p.games}</dd></div>
-        <div><dt title="Quantos pontos ele fez no último jogo">Última</dt><dd>{num2(p.lastScore)}</dd></div>
-      </dl>
-      <div className="card__game">
-        {g ? (
-          <>
-            {g.home ? 'Em casa' : 'Fora'}, contra {opp}{g.opponentPos === null ? '' : ` (${g.opponentPos}º)`}
-            {!g.valid && <span className="muted"> · não conta</span>}
-          </>
-        ) : (
-          <span className="muted">sem jogo</span>
-        )}
-        <span className="card__status">{copy.statuses[p.status] ?? '?'}</span>
-      </div>
+      <PlayerNumbers p={p} copy={copy} />
     </li>
   );
 });
 
-const SortableWatch = memo(function SortableWatch({ p }: { p: Player }) {
+/** CT-7: a notable player in one short line (name, club, price, opponent), so many fit; pointing at it opens his numbers. */
+const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }: { p: Player; copy: Copy; onPeek: (p: Player | null, el?: HTMLElement) => void; onRemove: () => void }) {
   const s = useSortableItem(p.id);
+  const lit = useClubLit(p.club);
+  const g = nextGame(copy, p.club);
+  const opp = g ? copy.clubs[g.opponent]?.abbr ?? '?' : null;
+  const peek = (e: { currentTarget: HTMLElement }) => onPeek(p, e.currentTarget);
   return (
-    <li ref={s.ref} style={s.style} className={`watch-card${s.isDragging ? ' card--dragging' : ''}`} data-testid="watch-card" data-player={p.id} {...s.props}>
-      ★ {p.name}
+    <li
+      ref={s.ref}
+      style={s.style}
+      className={`watch-card${s.isDragging ? ' card--dragging' : ''}${lit ? ' card--lit' : ''}`}
+      data-testid="watch-card"
+      data-player={p.id}
+      aria-label={`Notável: ${p.name}`}
+      onPointerEnter={peek}
+      onPointerLeave={() => onPeek(null)}
+      onFocus={peek}
+      onBlur={() => onPeek(null)}
+      {...s.props}
+    >
+      <span className="watch-card__name">{p.name}</span>
+      <span className="watch-card__club">{copy.clubs[p.club]?.abbr ?? '?'}</span>
+      <span className="watch-card__price" title="Preço, em cartoletas">{num2(p.price)}</span>
+      <span className="watch-card__opp" title={g ? `Joga ${g.home ? 'em casa' : 'fora'} contra ${opp}` : 'Sem jogo nesta rodada'}>{opp ? `× ${opp}` : '—'}</span>
+      <button type="button" className="card__remove" aria-label={`Tirar ${p.name} dos notáveis`} title="Tirar dos notáveis" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
     </li>
   );
 });
+
+/** The box with a notable player's full numbers, beside his line, while it is pointed at. */
+function Peek({ p, at, copy }: { p: Player; at: DOMRect; copy: Copy }) {
+  const width = 260;
+  const left = at.right + 8 + width > window.innerWidth ? at.left - width - 8 : at.right + 8;
+  return (
+    <div className="card peek" role="tooltip" data-testid="peek" style={{ left, top: Math.min(at.top - 6, window.innerHeight - 130), width }}>
+      <div className="card__top">
+        <span className="card__name">{p.name}</span>
+        <span className="card__club">{copy.clubs[p.club]?.abbr ?? '?'}</span>
+      </div>
+      <PlayerNumbers p={p} copy={copy} />
+    </div>
+  );
+}
