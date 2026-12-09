@@ -6,5 +6,6 @@ const read = (f: string) => JSON.parse(readFileSync(`fixtures/2026/${f}`, 'utf8'
 export const fixtureCopy = (round = 38) => {
   const status = read('mercado_status.json');
   const scores = recentRounds(status).map((r) => read(`pontuados/${r}.json`));
-  return makeCopy({ status, market: read('atletas_mercado.json'), games: read(`partidas/${round}.json`), clubs: read('clubes.json'), scores }, FIXTURE_COPIED_AT);
+  const season = Array.from({ length: round }, (_, i) => read(`partidas/${i + 1}.json`));
+  return makeCopy({ status, market: read('atletas_mercado.json'), games: read(`partidas/${round}.json`), clubs: read('clubes.json'), scores, season }, FIXTURE_COPIED_AT);
 };

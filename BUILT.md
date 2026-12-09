@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-14 — Side panel with the league table (v0.11.0)
+  "Tabela" (or the T key) slides in the full Brasileirão table, computed from every result of the season, with each club's game of this round beside it; "Fixar" keeps it open beside everything.
 - Coach card: how his club's players scored in the last 5 rounds (v0.10.0)
   The coach's card adds "Jogadores do FLA nas últimas 5 rodadas: 3,98 pontos por jogo, em média" (only players who went on the field, not the coach).
 - CT-13 — The coach card (v0.9.0)

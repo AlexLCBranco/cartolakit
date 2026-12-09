@@ -21,6 +21,7 @@ import { Notepad, NotesSwitch } from './NoteBox';
 import { cycleTrust, TRUST_KEY, TrustContext, type TrustMap } from './trust';
 import { formationById } from './ranking-rules';
 import { Pitch, TeamContext } from './Pitch';
+import { CLOSED_PANEL, PANEL_KEY, PANEL_KEY_LETTER, SidePanel, type Panel } from './SidePanel';
 import { addPlayer, changeFormation, newTeam, removeFromTeam, setCaptain, TEAM_KEY, type Team } from './team';
 
 type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; copy: Copy };
@@ -69,14 +70,29 @@ function useNow(ms: number) {
   return now;
 }
 
-interface Panel { open: boolean; pinned: boolean }
-
 export function Board({ copy, now }: { copy: Copy; now: number }) {
-  const [panel, setPanel] = useState<Panel>(() => load('panel:v1', { open: false, pinned: false }));
-  const changePanel = (next: Panel) => {
+  const [panel, setPanel] = useState<Panel>(() => load(PANEL_KEY, CLOSED_PANEL));
+  const changePanel = useCallback((next: Panel) => {
     setPanel(next);
-    save('panel:v1', next);
-  };
+    save(PANEL_KEY, next);
+  }, []);
+  const togglePanel = useCallback(() => setPanel((p) => {
+    const shown = p.open || p.pinned;
+    const next = { ...p, open: !shown, pinned: shown ? false : p.pinned };
+    save(PANEL_KEY, next);
+    return next;
+  }), []);
+  // CT-14: the T key opens and closes the panel, unless the user is typing.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== PANEL_KEY_LETTER || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const t = e.target;
+      if (t instanceof HTMLElement && (t.closest('input, textarea, select') || t.isContentEditable)) return;
+      togglePanel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [togglePanel]);
   useEffect(() => {
     document.title = `${copy.roundName} · Planeje seu time`;
   }, [copy.roundName]);
@@ -165,7 +181,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
     <div className={`board${panel.pinned ? ' board--pinned' : ''}`} data-lit-clubs={[...lit].join(' ')}>
       <header className="top">
         <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} />
-        <button type="button" className="panel-toggle" aria-expanded={panelShown} onClick={() => changePanel({ ...panel, open: !panelShown, pinned: panelShown ? false : panel.pinned })}>
+        <button type="button" className="panel-toggle" aria-expanded={panelShown} onClick={togglePanel} title="Abre e fecha a tabela do campeonato (tecla T).">
           {panelShown ? 'Fechar tabela' : 'Tabela'}
         </button>
       </header>
@@ -212,16 +228,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         </div>
 
         {panelShown && (
-          <aside className="side-panel" aria-label="Tabela do campeonato">
-            <div className="side-panel__bar">
-              <h2>Tabela do campeonato</h2>
-              <button type="button" aria-pressed={panel.pinned} onClick={() => changePanel({ open: true, pinned: !panel.pinned })}>
-                {panel.pinned ? 'Soltar' : 'Fixar'}
-              </button>
-              <button type="button" onClick={() => changePanel({ open: false, pinned: false })}>Fechar</button>
-            </div>
-            <p className="placeholder">A tabela do campeonato vai aparecer aqui.</p>
-          </aside>
+          <SidePanel copy={copy} panel={panel} onPanel={changePanel} />
         )}
       </main>
 

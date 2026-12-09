@@ -34,17 +34,6 @@ From the owner, 2026-12-09: "i had a rl power rankings to decide how to use that
 - Any position is allowed.
 - Tests: usable / not usable follows the team; the same card edited in one list changes in the other.
 
-### CT-14 — Side panel with the league table
-**In short:** A panel that slides in with the full league table and can be pinned open; the opponent's place in the table already shows beside every club name.
-**Batch:** E
-
-From the owner, 2026-12-09: "league standings on the screen too"; after Claude said a permanent table would shrink the rankings: "ok fine a tab and an odds tab with just the mls".
-- A side panel with tabs. First tab "Tabela": position, club, points, games, wins, draws, losses, goal difference; the round's games are marked in it.
-- Opens and closes with one click or key; remembers the last tab; a pin keeps it open beside everything on a wide screen.
-- The second tab (odds) comes with CT-28; until then there is one tab and no empty tab.
-- Source: Cartola's data or computed from results, or footykit's table (CT-1's answers).
-- Tests: open, close, pin; the table's points add up from the fixtures.
-
 ### CT-15 — Who is confirmed to start
 **In short:** Each player shows whether he is expected to play, and in the last hour you can tick who really starts, club by club, with one click to the club's own lineup post.
 **Batch:** E

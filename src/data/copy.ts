@@ -56,6 +56,9 @@ export function recentRounds(status: { rodada_atual: number; game_over: boolean 
   return out;
 }
 
+/** CT-14: one league game already played this season, with its final score. The table is computed from these. */
+export interface Result { round: number; home: number; away: number; homeScore: number; awayScore: number }
+
 export interface Copy {
   /** When our timer last got an answer from Cartola. */
   copiedAt: string;
@@ -74,6 +77,10 @@ export interface Copy {
   players: Player[];
   /** null when Cartola's scores could not be read (an old copy may not have it at all). */
   clubRecent?: ClubRecent | null;
+  /** CT-14: every league game played so far, rounds 1 to now (null or missing when Cartola's past rounds could not be read). */
+  results?: Result[] | null;
+  /** CT-14: the rounds whose every game had its score when copied: the timer does not ask Cartola for them again. */
+  finishedRounds?: number[];
 }
 
 // Cartola's raw answers, only the fields we read.
@@ -86,7 +93,7 @@ interface RawStatus {
   esquema_default_id?: number;
 }
 interface RawClub { id: number; nome: string; abreviacao: string; nome_fantasia?: string; escudos?: Record<string, string> }
-interface RawGame {
+export interface RawGame {
   partida_id: number;
   clube_casa_id: number;
   clube_visitante_id: number;
@@ -121,6 +128,42 @@ export interface RawCartola {
   clubs: Record<string, RawClub>;
   /** The scores of the last finished rounds (recentRounds); missing when Cartola did not give them. */
   scores?: RawScores[];
+  /** CT-14: the games of every round so far (`/partidas/<round>`), for the league table. */
+  season?: { rodada: number; partidas: RawGame[] }[];
+}
+
+const played = (g: RawGame) => typeof g.placar_oficial_mandante === 'number' && typeof g.placar_oficial_visitante === 'number';
+
+/** CT-14: the games with a final score, round by round. A game that does not count for Cartola still counts in the table (DATA.md, 4). */
+export function seasonResults(season: readonly { rodada: number; partidas: RawGame[] }[]): { results: Result[]; finishedRounds: number[] } {
+  const results: Result[] = [];
+  const finishedRounds: number[] = [];
+  for (const r of [...season].sort((a, b) => a.rodada - b.rodada)) {
+    for (const g of r.partidas) {
+      if (played(g)) results.push({ round: r.rodada, home: g.clube_casa_id, away: g.clube_visitante_id, homeScore: g.placar_oficial_mandante as number, awayScore: g.placar_oficial_visitante as number });
+    }
+    if (r.partidas.length > 0 && r.partidas.every(played)) finishedRounds.push(r.rodada);
+  }
+  return { results, finishedRounds };
+}
+
+/** CT-14: the rounds to ask Cartola for, from 1 to the current one, leaving out those the last copy already has whole. */
+export function roundsToAsk(current: number, season: number, last: Pick<Copy, 'season' | 'finishedRounds' | 'results'> | null): number[] {
+  const known = last && last.season === season && last.results ? new Set(last.finishedRounds ?? []) : new Set<number>();
+  const out: number[] = [];
+  for (let r = 1; r <= current; r++) if (!known.has(r)) out.push(r);
+  return out;
+}
+
+/** Turns the last copy's results for its finished rounds back into Cartola's shape, so they join the rounds just asked. */
+export function finishedFromCopy(last: Pick<Copy, 'finishedRounds' | 'results'>, rounds: readonly number[]): { rodada: number; partidas: RawGame[] }[] {
+  return rounds.map((rodada) => ({
+    rodada,
+    partidas: (last.results ?? []).filter((x) => x.round === rodada).map((x, i) => ({
+      partida_id: i, clube_casa_id: x.home, clube_visitante_id: x.away, partida_data: '', valida: true,
+      placar_oficial_mandante: x.homeScore, placar_oficial_visitante: x.awayScore,
+    })),
+  }));
 }
 
 /** Per club, the average score of its players who went on the field in these rounds. The coach is not a player. */
@@ -189,6 +232,7 @@ export function makeCopy(raw: RawCartola, copiedAt: Date): Copy {
       lastScore: p.pontos_num,
     })),
     clubRecent: raw.scores && raw.scores.length > 0 ? clubRecent(raw.scores, coach === undefined ? null : Number(coach)) : null,
+    ...(raw.season ? seasonResults(raw.season) : { results: null }),
   };
 }
 

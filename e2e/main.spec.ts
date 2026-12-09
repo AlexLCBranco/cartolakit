@@ -76,3 +76,18 @@ test('/version.json gives the version, the commit and the build time', async ({ 
   const v = await (await request.get('/version.json')).json();
   expect(v).toMatchObject({ version: expect.stringMatching(/^\d+\.\d+\.\d+$/), commit: expect.any(String), builtAt: expect.any(String) });
 });
+
+test('CT-14: the table slides in with the T key, fits the pinned panel, and lights the clubs of a game pointed at', async ({ page }) => {
+  await open(page, FIXTURE_COPIED_AT.getTime());
+  await expect(page.getByRole('region', { name: 'Goleiro' })).toBeVisible();
+  await page.keyboard.press('t');
+  const panel = page.getByRole('complementary', { name: 'Tabela do campeonato' });
+  await expect(panel.getByTestId('league-row')).toHaveCount(20);
+  await panel.getByRole('button', { name: 'Fixar' }).click();
+  const table = panel.getByTestId('league-table');
+  expect(await table.evaluate((t) => t.scrollWidth <= (t.parentElement as HTMLElement).clientWidth)).toBe(true);
+  await page.getByTestId('game').first().hover();
+  await expect(panel.locator('.league__row--lit')).toHaveCount(2);
+  await page.keyboard.press('t');
+  await expect(panel).toHaveCount(0);
+});
