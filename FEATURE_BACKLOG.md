@@ -34,16 +34,6 @@ From the owner, 2026-12-09: "i had a rl power rankings to decide how to use that
 - Any position is allowed.
 - Tests: usable / not usable follows the team; the same card edited in one list changes in the other.
 
-### CT-20 — Round review: your rankings next to what happened, and your mistakes
-**In short:** After the round, every ranked and notable player shows his real score beside where you put him, and you can flag a decision as a mistake so it is listed with your lessons.
-**Batch:** F
-
-From the owner, 2026-12-09: "all i had was their description of why they were there and the score they got that i inserted manually after the round was done"; "when i fucked up i made it explicit so that i would learn from that mistake but thats subjective".
-- The frozen rankings and watchlists with each player's score filled in by itself. A notable player who outscored a ranked one stands out.
-- Trust levels show too, so the user sees over time whether "alta" beat "arriscado".
-- The Post note (CT-9) of any card can be flagged "erro" with one click. A "lições" page lists the flagged notes across rounds, newest first; the latest few show beside the notepad while planning. Nobody has to use it.
-- Tests: scores land on the right cards; a flagged note shows on the lessons page.
-
 ### CT-22 — Sign in and keep your boards
 **In short:** You sign in with Google and your rankings, notes and past rounds are kept on any computer.
 **Batch:** G

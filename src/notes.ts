@@ -45,7 +45,7 @@ export interface PickedSlot { slot: Slot; phase: Slot }
 export const PICKED_SLOT_KEY = 'notes-slot:v1';
 export const slotOnShow = (phase: Slot, picked: PickedSlot | null): Slot => (picked && picked.phase === phase ? picked.slot : phase);
 
-function readNotes(raw: string | null): NotesMap {
+export function readNotesMap(raw: string | null): NotesMap {
   if (!raw) return {};
   try {
     const v = JSON.parse(raw) as unknown;
@@ -74,7 +74,7 @@ export interface NotesStore {
 export function createNotesStore(key: string, storage: Storage | undefined = typeof localStorage === 'undefined' ? undefined : localStorage, win: Window | undefined = typeof window === 'undefined' ? undefined : window): NotesStore {
   const read = () => {
     try {
-      return readNotes(storage?.getItem(key) ?? null);
+      return readNotesMap(storage?.getItem(key) ?? null);
     } catch {
       return {};
     }
@@ -108,7 +108,7 @@ export function createNotesStore(key: string, storage: Storage | undefined = typ
   };
   const onStorage = (e: StorageEvent) => {
     if (e.key !== key && e.key !== null) return;
-    const theirs = readNotes(e.newValue);
+    const theirs = readNotesMap(e.newValue);
     const before = notes;
     const next: NotesMap = {};
     for (const id of new Set([...Object.keys(before), ...Object.keys(theirs)])) next[id] = { ...(theirs[id] ?? EMPTY_NOTE), ...pending.get(id) };

@@ -9,6 +9,10 @@ import { createNotesStore, useNote, type NotesStore } from './notes';
 import { fetchRoundFile } from './data/round-files';
 import { kickoffText } from './games';
 import { RoundResultView } from './ResultView';
+import { toggleMistake } from './lessons';
+import { NoteField } from './NoteBox';
+import { num2 } from './players';
+import { LEVELS, TRUST_WORD } from './trust';
 import { changeAfterClose, loadRounds, notesKeyOf, pastRounds, saveRounds, type RoundBoard, type Rounds } from './rounds';
 
 export const ARCHIVE_HASH = '#rodadas';
@@ -107,33 +111,51 @@ function ArchivedRound({ board, onChange }: { board: RoundBoard; onChange: (f: (
         ))}
       </div>
       {tab === 'result' && <RoundResultView board={board} waiting={!board.final && !asked} onSummary={(summary) => onChange((r) => changeAfterClose(r, board.key, { summary }))} />}
-      {tab === 'lists' && <FrozenLists board={board} notes={notes} />}
+      {tab === 'lists' && <FrozenLists board={board} notes={notes} onMistake={(id) => onChange((r) => changeAfterClose(r, board.key, { mistakes: toggleMistake(r.boards[board.key]!, id) }))} />}
       {tab === 'games' && <RoundGames board={board} waiting={!board.final && !asked} />}
     </section>
   );
 }
 
 /** The frozen rankings and notables, position by position, and the team, read-only. */
-function FrozenLists({ board, notes }: { board: RoundBoard; notes: NotesStore }) {
+function FrozenLists({ board, notes, onMistake }: { board: RoundBoard; notes: NotesStore; onMistake: (id: number) => void }) {
   const people = board.people ?? {};
+  // CT-20: each player's score in the round, filled in by itself once our copy has it.
+  const score = (id: number): number | null => {
+    const s = board.final?.scores[id];
+    return s && s.played ? s.points : null;
+  };
+  /** Notables who scored more than one of the ranked players of their position. */
+  const beat = (pos: string, id: number) => {
+    const mine = score(id);
+    const ranked = board.lists.ranked[pos] ?? [];
+    return board.final !== undefined && mine !== null && ranked.length > 0 && ranked.some((r) => mine > (score(r) ?? 0));
+  };
   const club = (id: number) => board.clubs?.[id] ?? '?';
   const positions = [...new Set([...Object.keys(board.lists.ranked), ...Object.keys(board.lists.watch)])].sort((a, b) => Number(a) - Number(b));
   const name = (id: number) => people[id]?.name ?? 'Jogador sem nome guardado';
-  const row = (id: number, n?: number) => {
+  const row = (id: number, n?: number, pos?: string) => {
     const level = board.trust[id];
+    const s = score(id);
+    const outscored = pos !== undefined && beat(pos, id);
     return (
-      <li key={id} className={`frozen-row${level ? ` trust--${level}` : ''}`} data-testid="frozen-row" data-player={id}>
+      <li key={id} className={`frozen-row${level ? ` trust--${level}` : ''}${outscored ? ' frozen-row--beat' : ''}`} data-testid="frozen-row" data-player={id} data-beat={outscored ? 'true' : undefined}>
         {n !== undefined && <span className="frozen-row__num">{n}</span>}
         <span className="frozen-row__name">{name(id)}</span>
         <span className="muted">{people[id] ? club(people[id].club) : ''}</span>
-        {level && <span className={`trust-word--${level}`}>{level === 'alta' ? 'Alta' : level === 'media' ? 'Média' : 'Arriscado'}</span>}
+        {level && <span className={`trust-word--${level}`}>{TRUST_WORD[level]}</span>}
         {board.team.players.includes(id) && <span className="frozen-row__team">No time{board.team.captain === id ? ' (capitão)' : ''}</span>}
+        {board.final && <b className={`frozen-row__score${s === null ? ' muted' : ''}`} data-testid="frozen-score" title="Os pontos que ele fez nesta rodada, segundo o Cartola.">{s === null ? 'Não jogou' : `${num2(s)} pts`}</b>}
+        {outscored && <span className="frozen-row__beat" title="Este notável fez mais pontos que pelo menos um jogador da sua lista.">Fez mais que alguém da sua lista</span>}
         <PreNote notes={notes} id={id} />
+        <PostNote notes={notes} id={id} name={name(id)} flagged={(board.mistakes ?? []).includes(id)} onMistake={() => onMistake(id)} />
       </li>
     );
   };
   if (positions.length === 0 && board.team.players.length === 0) return <p className="placeholder">Você não tinha nenhum jogador nas listas nesta rodada.</p>;
   return (
+    <>
+    {board.final && <TrustSummary board={board} score={score} />}
     <div className="frozen-lists">
       {positions.map((pos) => {
         const ranked = board.lists.ranked[pos] ?? [];
@@ -147,12 +169,54 @@ function FrozenLists({ board, notes }: { board: RoundBoard; notes: NotesStore })
             {watch.length > 0 && (
               <>
                 <h4>Notáveis</h4>
-                <ul>{watch.map((id) => row(id))}</ul>
+                <ul>{watch.map((id) => row(id, undefined, pos))}</ul>
               </>
             )}
           </section>
         );
       })}
+    </div>
+    </>
+  );
+}
+
+/** CT-20: how each trust level did this round, so over the rounds you see whether "Alta" beat "Arriscado". */
+function TrustSummary({ board, score }: { board: RoundBoard; score: (id: number) => number | null }) {
+  const ids = [...new Set([...Object.values(board.lists.ranked).flat(), ...Object.values(board.lists.watch).flat()])];
+  const rows = LEVELS.map((level) => {
+    const scores = ids.filter((id) => board.trust[id] === level).map(score).filter((s): s is number => s !== null);
+    return { level, n: scores.length, avg: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null };
+  }).filter((r) => r.n > 0);
+  if (rows.length === 0) return null;
+  return (
+    <p className="trust-summary" data-testid="trust-summary">
+      Pela confiança, nesta rodada:{' '}
+      {rows.map((r, i) => (
+        <span key={r.level} className={`trust-word--${r.level}`}>
+          {i > 0 && ' · '}{TRUST_WORD[r.level]}: {num2(r.avg!)} pontos em média ({r.n} {r.n === 1 ? 'jogador que jogou' : 'jogadores que jogaram'})
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** CT-20: the Post note, still writable after the close, and the one click that flags it as a mistake. */
+function PostNote({ notes, id, name, flagged, onMistake }: { notes: NotesStore; id: number; name: string; flagged: boolean; onMistake: () => void }) {
+  const note = useNote(notes, String(id));
+  const [open, setOpen] = useState(false);
+  const has = note.post.trim() !== '';
+  return (
+    <div className="frozen-row__post">
+      {open || has ? (
+        <NoteField store={notes} id={String(id)} slot="post" label={name} autoFocus={open && !has} />
+      ) : (
+        <button type="button" className="link" onClick={() => setOpen(true)} title="Escrever o que você achou dele depois da rodada.">✎ Nota de depois</button>
+      )}
+      {has && (
+        <button type="button" className={`mistake${flagged ? ' mistake--on' : ''}`} data-testid="mistake" aria-pressed={flagged} title={flagged ? 'Esta nota está nas suas lições. Clique para tirar.' : 'Marque se foi um erro seu. A nota vai para a página de lições, para você aprender com ela.'} onClick={onMistake}>
+          {flagged ? 'Erro ✓' : 'Foi um erro?'}
+        </button>
+      )}
     </div>
   );
 }

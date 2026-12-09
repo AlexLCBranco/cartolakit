@@ -413,3 +413,17 @@ button.league__club:hover, button.league__club:focus-visible { border-color: var
 .result__how { margin: 0; font-size: 0.85rem; }
 .result__summary { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 1rem; max-width: 50rem; }
 .result__summary textarea { min-height: 6rem; font: inherit; padding: 0.5rem; border-radius: 6px; background: var(--surface-2); color: inherit; border: 1px solid var(--line); }
+/* CT-20: the round review and the lessons. */
+.frozen-row__score { margin-left: auto; }
+.frozen-row--beat { outline: 2px solid var(--accent); }
+.frozen-row__beat { flex-basis: 100%; font-size: 0.8rem; color: var(--accent); }
+.frozen-row__post { flex-basis: 100%; display: flex; gap: 0.4rem; align-items: flex-start; }
+.frozen-row__post .note-field { flex: 1; min-height: 2.5rem; }
+.mistake { white-space: nowrap; font-size: 0.8rem; }
+.mistake--on { background: #5a1f1f; color: #ffb3b3; }
+.trust-summary { margin: 0 0 0.75rem; font-size: 0.9rem; }
+.lessons { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.lesson { padding: 0.35rem 0.5rem; border-radius: 6px; background: var(--surface-2); font-size: 0.9rem; }
+.lesson__text { margin: 0.15rem 0 0; white-space: pre-wrap; }
+.lessons-box { flex: 0 0 auto; max-height: 14rem; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem; }
+.lessons-box h2 { font-size: 1rem; margin: 0; }

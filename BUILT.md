@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-20 — Round review: your rankings next to what happened, and your mistakes (v0.18.0)
+  A past round's "Suas listas" shows each ranked and notable player's real score, marks a notable who beat someone on your list, and averages each trust level; any "Depois" note can be flagged "Foi um erro?", and the flagged notes make the "Suas lições" page, the latest three beside the notepad.
 - CT-19 — Results page: how your round went (v0.17.0)
   A past round opens on "Resultado": your team on a pitch with each player's score from Cartola, the captain's score × 1,5 and the total, plus a box for your own summary; the bench swap and luxury reserve lines wait for the bench (CT-11).
 - CT-21 — The round's games with their results (v0.16.0)

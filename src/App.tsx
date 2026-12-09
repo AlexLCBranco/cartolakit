@@ -25,6 +25,8 @@ import { CLOSED_PANEL, PANEL_KEY, PANEL_KEY_LETTER, SidePanel, type Panel } from
 import { addPlayer, changeFormation, removeFromTeam, setCaptain, swapPlayer, type Team } from './team';
 import { changeBoard, isFrozen, loadRounds, notesKeyOf, pastRounds, saveRounds, type RoundBoard, type Rounds } from './rounds';
 import { Archive, archiveRoute, FrozenNotice, PastRoundsButton } from './Archive';
+import { lessons, LESSONS_HASH } from './lessons';
+import { LessonsBox, LessonsPage } from './LessonsView';
 import { clubsToCheck, isFlagged, startsFor, STARTS_KEY, swapFor, toggleStart, type Starts } from './starts';
 import { LineupCheck, StartsContext, type StartsView } from './Lineups';
 import { TeamWindow } from './TeamWindow';
@@ -42,12 +44,13 @@ export function App() {
   }, []);
   useEffect(fetchCopy, [fetchCopy]);
   const now = useNow(1000);
-  const route = archiveRoute(useHash());
+  const hash = useHash();
+  const route = archiveRoute(hash);
 
   return (
     <>
       {state.kind === 'ready' ? (
-        route === undefined ? <Board key={state.copy.copiedAt} copy={state.copy} now={now} /> : <Archive key={route ?? ''} copy={state.copy} now={now} roundKey={route} />
+        hash === LESSONS_HASH ? <LessonsPage copy={state.copy} now={now} /> : route === undefined ? <Board key={state.copy.copiedAt} copy={state.copy} now={now} /> : <Archive key={route ?? ''} copy={state.copy} now={now} roundKey={route} />
       ) : (
         <div className="center-message" role={state.kind === 'failed' ? 'alert' : 'status'}>
           {state.kind === 'loading' ? (
@@ -132,6 +135,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
     return next;
   }), []);
   const { lists, trust, team } = board;
+  const latestLessons = useMemo(() => lessons(rounds), [rounds]);
   // CT-5: the player browser and the lists it fills.
   const change = useCallback((f: (l: Lists) => Lists) => update((b) => ({ ...b, lists: f(b.lists) })), [update]);
   const onStar = useCallback((p: Player) => change((l) => toggleWatch(l, p)), [change]);
@@ -268,6 +272,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
             onBudget={(budget) => update((b) => ({ ...b, team: { ...b.team, budget } }))}
           />
           <Notepad store={notepad} slot={slot} />
+          <LessonsBox items={latestLessons} />
         </div>
 
         {panelShown && (
