@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-9 — Notes: Pre / Live / Post on every card, and a notepad to yourself (v0.7.0)
+  Every card has a ✎ that slides its note open under it (Antes, Ao vivo or Depois, following the round by itself unless you pick one), "Mostrar todas" / "Esconder todas" open or close them all, and the notepad on the right keeps notes only you see.
 - CT-8 — How much you trust each pick (v0.6.0)
   Every card has a trust mark (Alta, Média, Arriscado or none) shown as a coloured stripe and a word; one click on it, or the C key on the card, moves it on, and the mark follows the player from one list to the other.
 - CT-7 — Notable players: a bigger list under each ranking (v0.5.0)

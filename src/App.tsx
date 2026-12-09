@@ -16,6 +16,8 @@ import { EMPTY_LISTS, LISTS_KEY, toggleRanked, toggleWatch, type Lists } from '.
 import { NO_FILTERS, type Filters } from './players';
 import { PlayerBrowser } from './PlayerBrowser';
 import { Rankings } from './Rankings';
+import { createNotesStore, NOTEPAD_KEY, NOTES_KEY, NotesContext, PICKED_SLOT_KEY, roundPhase, slotOnShow, type NotesView, type PickedSlot } from './notes';
+import { Notepad, NotesSwitch } from './NoteBox';
 import { cycleTrust, TRUST_KEY, TrustContext, type TrustMap } from './trust';
 import { formationById } from './ranking-rules';
 
@@ -98,6 +100,30 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
     return next;
   }), []);
   const trustValue = useMemo(() => ({ trust, cycle }), [trust, cycle]);
+  // CT-9: notes. One slot for the whole board: the round's phase, unless picked by hand for this phase.
+  const notes = useMemo(() => createNotesStore(NOTES_KEY), []);
+  const notepad = useMemo(() => createNotesStore(NOTEPAD_KEY), []);
+  useEffect(() => notes.listen(), [notes]);
+  useEffect(() => notepad.listen(), [notepad]);
+  const phase = roundPhase(copy, now);
+  const [picked, setPicked] = useState<PickedSlot | null>(() => load<PickedSlot | null>(PICKED_SLOT_KEY, null));
+  const pickSlot = (p: PickedSlot | null) => {
+    setPicked(p);
+    save(PICKED_SLOT_KEY, p);
+  };
+  const slot = slotOnShow(phase, picked);
+  const [allOpen, setAllOpen] = useState(false);
+  const [opened, setOpened] = useState<Record<number, boolean>>({});
+  const notesView = useMemo<NotesView>(() => ({
+    store: notes,
+    slot,
+    isOpen: (id) => opened[id] ?? allOpen,
+    toggle: (id) => setOpened((o) => ({ ...o, [id]: !(o[id] ?? allOpen) })),
+  }), [notes, slot, opened, allOpen]);
+  const showAll = (open: boolean) => {
+    setAllOpen(open);
+    setOpened({});
+  };
   const [browser, setBrowser] = useState<Filters | null>(null);
   const openBrowser = (patch: Partial<Filters>) => setBrowser((f) => ({ ...(f ?? NO_FILTERS), ...patch }));
   // CT-6: until the team's formation switch exists (CT-10), the line under the starters uses Cartola's default formation.
@@ -106,6 +132,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
   return (
     <LitClubsContext.Provider value={lit}>
     <TrustContext.Provider value={trustValue}>
+    <NotesContext.Provider value={notesView}>
     <div className={`board${panel.pinned ? ' board--pinned' : ''}`} data-lit-clubs={[...lit].join(' ')}>
       <header className="top">
         <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} />
@@ -134,6 +161,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
           <div className="rankings__bar">
             <h2>Suas listas</h2>
             {!browser && <button type="button" onClick={() => openBrowser({})}>Ver todos os jogadores</button>}
+            <NotesSwitch slot={slot} auto={slot === phase && !(picked && picked.phase === phase)} onSlot={(s) => pickSlot({ slot: s, phase })} onAuto={() => pickSlot(null)} onAll={showAll} />
           </div>
           {browser && (
             <PlayerBrowser copy={copy} lists={lists} filters={browser} onFilters={setBrowser} onStar={onStar} onRank={onRank} onClose={() => setBrowser(null)} />
@@ -148,10 +176,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
               <p className="placeholder">Aqui vai ficar o seu time, no campo.</p>
             </div>
           </section>
-          <section className="notepad" aria-label="Suas anotações">
-            <h2>Suas anotações</h2>
-            <p className="placeholder">Aqui você vai poder escrever notas para você mesmo.</p>
-          </section>
+          <Notepad store={notepad} slot={slot} />
         </div>
 
         {panelShown && (
@@ -173,6 +198,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         <span>Dados do Cartola copiados em {whenText(copy.copiedAt)}.</span>
       </footer>
     </div>
+    </NotesContext.Provider>
     </TrustContext.Provider>
     </LitClubsContext.Provider>
   );

@@ -206,3 +206,36 @@ button.trust-tag--compact:not([class*='trust-tag--a']):not(.trust-tag--media) { 
 .watch-card > .trust-tag { grid-column: 1 / -1; justify-self: start; margin-bottom: 0.1rem; }
 .watch-card__actions { position: absolute; right: 0.15rem; top: 0.05rem; display: none; align-items: center; gap: 0.25rem; background: var(--surface-2); padding-left: 0.3rem; }
 .watch-card:hover .watch-card__actions, .watch-card:focus-within .watch-card__actions, .watch-card:focus .watch-card__actions { display: flex; }
+
+/* CT-9: notes. A card's note slides open under it (the cards below move down; nothing is covered). */
+button.note-button { background: none; border: none; color: var(--muted); padding: 0 0.15rem; font-size: 0.9rem; line-height: 1; opacity: 0.6; }
+button.note-button--has { color: var(--accent); opacity: 1; }
+button.note-button[aria-expanded='true'] { color: var(--text); opacity: 1; }
+.note-area { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 180ms ease; }
+.note-area--open { grid-template-rows: 1fr; }
+.note-area__inner { overflow: hidden; min-height: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.note-area--open .note-area__inner { padding-top: 0.25rem; }
+.watch-card .note-area { grid-column: 1 / -1; }
+.watch-card__note { position: absolute; right: 0.15rem; top: 0.05rem; }
+.watch-card:hover .watch-card__note, .watch-card:focus-within .watch-card__note { display: none; }
+.note-area__slot { align-self: flex-start; font-size: 0.66rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+.note-field {
+  font: inherit; font-size: 0.82rem; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+  padding: 0.3rem 0.4rem; resize: none; width: 100%; field-sizing: content; min-height: 2.6em; max-height: calc(5lh + 0.6rem); overflow-y: auto; cursor: text;
+}
+.note-field:focus { outline: none; border-color: var(--accent); }
+.notes-switch { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; font-size: 0.8rem; }
+.notes-switch button { font-size: 0.78rem; padding: 0.15rem 0.55rem; }
+.notes-switch__label { color: var(--muted); }
+.notes-switch__auto { color: var(--muted); font-size: 0.72rem; }
+.segmented { display: inline-flex; }
+.segmented button { border-radius: 0; margin-left: -1px; }
+.segmented button:first-child { border-radius: 6px 0 0 6px; }
+.segmented button:last-child { border-radius: 0 6px 6px 0; }
+.segmented button.on { background: var(--accent); color: #1a1205; border-color: var(--accent); font-weight: 700; }
+button.link { background: none; border: none; color: var(--accent); text-decoration: underline; padding: 0; }
+.notepad { display: flex; flex-direction: column; gap: 0.35rem; min-height: 0; }
+.notepad__head { display: flex; align-items: baseline; gap: 0.6rem; }
+.notepad__head h2 { margin: 0; }
+.notepad__help { margin: 0; font-size: 0.75rem; color: var(--muted); }
+.notepad .note-field { flex: 1; max-height: none; field-sizing: fixed; }

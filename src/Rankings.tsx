@@ -12,6 +12,8 @@ import { CSS } from '@dnd-kit/utilities';
 import type { Copy, Player } from './data/copy';
 import { useClubLit } from './highlight';
 import type { Lists } from './lists';
+import { hasText, useNote, useNotesView } from './notes';
+import { NoteArea, NoteButton } from './NoteBox';
 import { TRUST_HELP, TRUST_WORD, useTrust, type Trust } from './trust';
 import { nextGame, num2 } from './players';
 import { movePlayer, removePlayer, startersIn, startWithSuggested, suggested, type Formation, type ListKind } from './ranking-rules';
@@ -265,6 +267,7 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
         <span className="card__num" data-testid="rank-number">{number}</span>
         <span className="card__name">{p.name}</span>
         <span className="card__club">{copy.clubs[p.club]?.abbr ?? '?'}</span>
+        <NoteButton id={p.id} name={p.name} />
         <button type="button" className="card__remove" aria-label={`Tirar ${p.name} da lista`} title="Tirar da lista" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
       </div>
       <div className="card__tags">
@@ -272,6 +275,7 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
         {nextOut && <span className="card__next" data-testid="next-out" title="O primeiro da lista que ficou fora do time: é quem entra se um titular sair.">Próximo a entrar</span>}
       </div>
       <PlayerNumbers p={p} copy={copy} />
+      <NoteArea id={p.id} name={p.name} />
     </li>
   );
 });
@@ -284,6 +288,9 @@ const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }:
   const g = nextGame(copy, p.club);
   const opp = g ? copy.clubs[g.opponent]?.abbr ?? '?' : null;
   const peek = (e: { currentTarget: HTMLElement }) => onPeek(p, e.currentTarget);
+  const view = useNotesView();
+  // A note's ✎ stays in view on the line; with no note it shows on pointing, beside ○ and ×.
+  const hasNote = hasText(useNote(view.store, String(p.id))) || view.isOpen(p.id);
   return (
     <li
       ref={s.ref}
@@ -304,9 +311,12 @@ const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }:
       <span className="watch-card__opp" title={g ? `Joga ${g.home ? 'em casa' : 'fora'} contra ${opp}` : 'Sem jogo nesta rodada'}>{opp ? `× ${opp}` : '—'}</span>
       <span className="watch-card__actions">
         {!t.level && <TrustTag level={undefined} onCycle={t.cycle} compact />}
+        {!hasNote && <NoteButton id={p.id} name={p.name} />}
         <button type="button" className="card__remove" aria-label={`Tirar ${p.name} dos notáveis`} title="Tirar dos notáveis" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
       </span>
       {t.level && <TrustTag level={t.level} onCycle={t.cycle} compact />}
+      {hasNote && <span className="watch-card__note"><NoteButton id={p.id} name={p.name} /></span>}
+      <NoteArea id={p.id} name={p.name} />
     </li>
   );
 });

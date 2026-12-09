@@ -9,19 +9,6 @@ Launch line: the Brasileirão starts on 2027-01-27. Batches A to G should be liv
 
 ## Ready
 
-### CT-9 — Notes: Pre / Live / Post on every card, and a notepad to yourself
-**In short:** Every player card and a notepad on the main screen can hold three notes, before, during and after the round, shown and hidden smoothly.
-**Batch:** C
-
-From the owner, 2026-12-09: "smooth descriptionswith hide and show are a must if that wasnt obvious"; "i had like a place where i would write shit to myself inside the power rankings tab"; "the notes thing should have the pre live post feature thing thats very useful".
-- Read how the Slate's PRE / LIVE / POST notes work in the owner's code (CT-1 says where) and match that behaviour; do not invent another.
-- Card notes: three slots per card. Closed by default with a small mark on cards that have one; a click opens it and the cards below slide down (nothing is covered). Typing is on the card, no pop-up, saved by itself.
-- One switch for the whole board: show all notes / hide all, and which slot shows (Pre / Live / Post).
-- The slot follows the round by default: Pre while the market is open, Live once it closes, Post when the round's scores are final. It can be switched by hand.
-- The notepad: one always-visible box on the main screen with the same three slots. It is private: it never shows on a shared link (CT-23).
-- A note belongs to the player card, so the ranking, the team and the luxury list show the same note.
-- Tests: open and close do not move anything but the cards below; show all / hide all; the default slot for each phase of the round.
-
 ### CT-10 — Your team on a pitch, live as you pick
 **In short:** A pitch beside the rankings shows your team at all times: click a ranked player and he is on it, with the formation, the money left and the captain.
 **Batch:** D
