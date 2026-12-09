@@ -26,3 +26,53 @@ From then on, every push to `main` and every 3 hours the site is published again
 
 A domain of your own (the public name is not chosen yet, PROJECT.md) is added later in Cloudflare: Workers →
 cartolakit → Settings → Domains & Routes.
+
+## Supabase and Google: sign-in and saved boards (CT-22)
+
+Supabase's free plan keeps the accounts and the saved boards (PROJECT.md, "Hosting"). Sign-in is with Google only,
+so we never keep a password. These steps were written from Claude's knowledge of the two sites on 2026-12-09, not
+checked click by click: if a button has a slightly different name, pick the closest one, and tell Claude so this
+page gets fixed.
+
+**A. Create the Supabase project**
+
+1. Go to https://supabase.com/dashboard and sign in (Google sign-in or GitHub is fine).
+2. **New project**. Name: `cartolakit`. Database password: click **Generate a password** (you will not need it
+   here, but keep it in your password manager). Region: **South America (São Paulo)**. Plan: **Free**.
+   **Create new project**, then wait about two minutes until it is ready.
+3. Open **Project Settings** (the gear, bottom left) → **Data API** (or **API**). Copy the **Project URL**
+   (like `https://abcdefgh.supabase.co`). Keep this tab open: step C needs the part `abcdefgh`.
+4. In **Project Settings** → **API Keys**, copy the **publishable** key (it starts `sb_publishable_`; on older
+   pages it is the **anon public** key). This key is meant to be public: it is safe in the site's files.
+   Never copy the **secret** (or **service_role**) key anywhere.
+
+**B. Create the Google sign-in key**
+
+1. Go to https://console.cloud.google.com and sign in with your Google account.
+2. At the top, the project picker → **New project**. Name: `cartolakit` → **Create**. Make sure it is selected.
+3. Menu ☰ → **APIs & Services** → **OAuth consent screen** (on newer pages: **Google Auth Platform**) →
+   **Get started**. App name: the site's name (`cartolakit` until the public name is chosen). Support email: yours.
+   Audience: **External**. Contact email: yours. Agree → **Create**.
+4. Menu ☰ → **APIs & Services** → **Credentials** → **Create credentials** → **OAuth client ID**.
+   Application type: **Web application**. Name: `cartolakit`.
+   Under **Authorized redirect URIs** → **Add URI**: `https://abcdefgh.supabase.co/auth/v1/callback`
+   (your own `abcdefgh` from A3). **Create**.
+5. Copy the **Client ID** and the **Client secret** shown.
+6. Back in **OAuth consent screen** (or **Audience**), click **Publish app** so anyone can sign in, not only you.
+
+**C. Turn Google on in Supabase**
+
+1. In the Supabase project: **Authentication** → **Sign In / Providers** (or **Providers**) → **Google** →
+   turn it on. Paste the Client ID and Client secret from B5 → **Save**.
+2. **Authentication** → **URL Configuration**. Site URL: the site's address from the Cloudflare steps above
+   (like `https://cartolakit.<your-name>.workers.dev`). Under **Redirect URLs** add the same address, and also
+   `http://localhost:4191` (for the tests on Claude's side). **Save**.
+
+**D. Give the two public keys to the site**
+
+1. Go to https://github.com/AlexLCBranco/cartolakit/settings/variables/actions → **New repository variable**, twice
+   (variables, not secrets: both values are public by design):
+   - Name `SUPABASE_URL`, value: the Project URL from A3.
+   - Name `SUPABASE_PUBLISHABLE_KEY`, value: the key from A4.
+2. Tell Claude it is done. Claude then builds CT-22: sign-in, moving your boards to the account, and the small
+   timed ping that stops Supabase from pausing the project after a week with no visits.

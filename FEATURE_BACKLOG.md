@@ -37,6 +37,7 @@ From the owner, 2026-12-09: "i had a rl power rankings to decide how to use that
 ### CT-22 — Sign in and keep your boards
 **In short:** You sign in with Google and your rankings, notes and past rounds are kept on any computer.
 **Batch:** G
+Blocked: are the Supabase and Google keys in place? Do SETUP.md, "Supabase and Google" (parts A to D), then tell Claude. On 2026-12-09 the repo had no SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY variable (and no Cloudflare keys yet, which part C needs for the site address).
 **Answered (2026-12-09):** Which service keeps the accounts and the saved boards? → Supabase's free plan with Google sign-in (Claude chat's proposal after checking prices; owner: "yeah write it somewhere cause ill just end up forgetting").
 
 From the owner, 2026-12-09: "logins would be nice".
@@ -51,6 +52,7 @@ From the owner, 2026-12-09: "logins would be nice".
 ### CT-23 — Share a ranking by link
 **In short:** Any board or results page gets a link that anyone can open without signing in, with a button to copy the board and make it theirs.
 **Batch:** G
+Blocked: waits for cartolakit CT-22
 
 From the owner, 2026-12-09: "great for youtubers making their videos means free marketing right". This is how a creator's viewers become users.
 - "Compartilhar" gives a link to a read-only copy of the board as it is now: rankings, notable players, trust marks, team, and the Pre notes on cards. The notepad is never included.
@@ -72,6 +74,7 @@ From the owner, 2026-12-09: "i watched youtubers make videos and they dont use a
 ### CT-25 — On a phone: open a shared ranking and pick a team from it
 **In short:** On a phone the site does one job well: open a ranking someone shared, pick your team from it within formation and budget, and copy it into Cartola.
 **Batch:** G
+Blocked: waits for cartolakit CT-23
 
 From the owner, 2026-12-09: "since this is a planning tool i think t5he phone option will be very limited"; "the website or app whatever loses a lot of value if used on the phone but thats the case of almost every website anyway". Most taps on a link under a video come from phones.
 - A shared link (CT-23) opens cleanly on a phone: one position at a time, cards readable, notes one tap away.
