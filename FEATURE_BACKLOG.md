@@ -12,7 +12,7 @@ Launch line: the Brasileirão starts on 2027-01-27. Batches A to G should be liv
 ### CT-11 — The bench, with the price rule checked for you
 **In short:** The bench has its own place by the pitch, and the app tells you at once when a reserve breaks Cartola's price rule.
 **Batch:** D
-Blocked: has the owner read `RULES.md` and said the bench and luxury reserve rules in it are right? waits for cartolakit CT-2
+**Answered (2026-12-09):** has the owner read `RULES.md` and said the bench and luxury reserve rules in it are right? → Yes, "close enough". Bench price rule confirmed by the owner: a reserve can't cost more than any starter of the same position (so not more than the cheapest starter of his position). The other open questions stay unknown until the 2027 rules come out.
 
 From the owner, 2026-12-09: "the bench has to get an individual space cause its not necessarily the next player out because of the price rules"; "that changes with whatever rules cartola apllies for the bench".
 - A bench area with one place per position of the formation and a mark for the luxury reserve. Nothing is placed there automatically.

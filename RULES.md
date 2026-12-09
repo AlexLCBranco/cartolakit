@@ -1,7 +1,8 @@
 # Cartola's rules (CT-2)
 
-Every rule the app must obey, one line each, with its source. Read on 2026-12-09. **The owner reads this once and
-corrects it** (CT-11 waits for that). The app reads the team-building rules from `rules/cartola-rules.json`, never
+Every rule the app must obey, one line each, with its source. Read on 2026-12-09. **The owner read it on 2026-12-09**:
+"close enough", and he confirmed the reserve price rule (below). Everything still marked "not found" stays unknown
+until the 2027 rules come out. The app reads the team-building rules from `rules/cartola-rules.json`, never
 from code; the 2027 rules are a change to that file.
 
 ## Where these come from
@@ -34,7 +35,7 @@ reading, so no 2026 rules page was read. Sources, best first:
 - A reserve comes in only when the starter of his position did not play, for any reason. — T, item 5.10.
 - He comes in only if he scored above zero. — T, item 5.10. (So a reserve who did not play does not come in: he has no positive score.)
 - After the swap, Cartola's lineup shows the reserve among the starters and the replaced starter on the bench; nothing marks it as a swap. — D (`DATA.md`, question 7).
-- Price rule for reserves: **not found** (see below).
+- A reserve cannot cost more than any starter of his position, so not more than the cheapest one; the same price is allowed. — **Owner**, 2026-12-09 ("a reserve can't cost more than any starter of the same position"). No official page was read for it. The luxury reserve is a bench player, so the app applies it to him too.
 - When the swap happens and what it does to the budget: **not found**.
 
 ## The luxury reserve
@@ -74,7 +75,7 @@ PC penalty conceded −1 · FS foul suffered +0.5.
 Nothing below may be filled in from memory. The owner may know them, or they can be read in the app or on ge.globo by hand.
 
 1. Any official 2026 rules page (the newest official rules text is the 2024 Terms of Use).
-2. The reserve's price rule (Claude chat had "not more than the cheapest starter of his position"). CT-11 needs it.
+2. ~~The reserve's price rule.~~ Confirmed by the owner on 2026-12-09 (see "The bench").
 3. When the bench swap happens, and whether the price difference goes back to the budget.
 4. Whether the bench is optional (T says "up to 5"; it does not say "optional").
 5. Official luxury reserve rules: whom he replaces, ties (Claude chat had "the captain is replaced", 2025 rule), the captain's multiplier, whether Pro is needed.
