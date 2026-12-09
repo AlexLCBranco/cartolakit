@@ -132,3 +132,14 @@ describe('ticking on the board', () => {
     expect(englishWords(container.textContent ?? '')).toEqual([]);
   });
 });
+
+describe('Cartola\'s status on every card', () => {
+  it('a notable who is not "Provável" says his status on his one line', () => {
+    const nulo = copy.players.find((p) => p.status === 6)!;
+    localStorage.setItem(`ct:${LISTS_KEY}`, JSON.stringify({ ranked: {}, watch: { [nulo.position]: [nulo.id] } }));
+    render(<Board copy={copy} now={now} />);
+    const line = screen.getAllByTestId('watch-card').find((l) => l.dataset.player === String(nulo.id))!;
+    expect(within(line).getByTestId('watch-status').textContent).toBe('Nulo');
+    expect(line.querySelector('.watch-card__who [data-testid="watch-status"]')).toBeTruthy();
+  });
+});

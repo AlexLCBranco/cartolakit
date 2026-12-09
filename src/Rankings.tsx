@@ -352,7 +352,11 @@ const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }:
       onBlur={() => onPeek(null)}
       {...s.props}
     >
-      <span className="watch-card__name">{p.name}</span>
+      <span className="watch-card__who">
+        <span className="watch-card__name">{p.name}</span>
+        {p.status !== probableStatus(copy) && <span className="watch-card__status" data-testid="watch-status" title="A situação dele no Cartola.">{copy.statuses[p.status] ?? '?'}</span>}
+        <NotStartingFlag p={p} compact />
+      </span>
       <span className="watch-card__club">{copy.clubs[p.club]?.abbr ?? '?'}</span>
       <span className="watch-card__price" title="Preço, em cartoletas">{num2(p.price)}</span>
       <span className="watch-card__opp" title={g ? `Joga ${g.home ? 'em casa' : 'fora'} contra ${opp}` : 'Sem jogo nesta rodada'}>{opp ? `× ${opp}` : '—'}</span>
@@ -362,8 +366,6 @@ const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }:
         <button type="button" className="card__remove" aria-label={`Tirar ${p.name} dos notáveis`} title="Tirar dos notáveis" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
       </span>
       {t.level && <TrustTag level={t.level} onCycle={t.cycle} compact />}
-      {p.status !== probableStatus(copy) && <span className="watch-card__status" data-testid="watch-status" title="A situação dele no Cartola.">{copy.statuses[p.status] ?? '?'}</span>}
-      <NotStartingFlag p={p} compact />
       {hasNote && <span className="watch-card__note"><NoteButton id={p.id} name={p.name} /></span>}
       <NoteArea id={p.id} name={p.name} />
     </li>
