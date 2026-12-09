@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch D: CT-10, CT-13
+
+- Built CT-10 (v0.8.0): a pitch beside the rankings. Click a card (or its "+ Time") and he takes the first free place of his position; click him on the pitch and he leaves. Players in the team are marked in the lists. The formation switch keeps who fits and names who left; the rankings' starters line follows it. Price, "Você tem" (typed by you, 100 from the rules file) and what is left, red when over. "C" makes one captain (never the coach). Trust colours and "Escalação antes" show on the pitch; "Ver campo grande" shows it full screen (Esc to go back).
+- A full position says so in words instead of pushing someone out. A drag on a card is not a pick (tested).
+- Built CT-13 (v0.9.0): the coach's card says "FLA (1º) joga em casa contra VAS (17º)", and "Como ele pontua?" opens the rule in plain words, with its numbers (÷ 11, + 1 for a win) from the rules file.
+- CT-13 left out: "the club's recent average player score". Our copy has only this round's market, not each club's scores per round, and the spec does not say how many rounds "recent" is. Want it, and over how many rounds? (The coach's own "Média" is already on his card.) The win odds wait for CT-28.
+- Blocked: CT-11 (your answer on RULES.md), and now CT-12: whether a luxury reserve can be used needs the bench price rule, which RULES.md has not found, and its place is on CT-11's bench.
+- Ideas added: none. To test by hand: how picking on the pitch feels (only you can judge feel).
+- Batches still waiting: D (CT-11, CT-12 blocked), E, F, G, H. Still no live site: the Cloudflare steps in `SETUP.md`.
+
 ## 2026-12-09 — Batch C: CT-6, CT-7, CT-8, CT-9
 
 - Built CT-6 (v0.4.0): six rankings of big cards you drag to reorder (numbers follow), a line under the starters with the next card marked "Próximo a entrar", and "Começar com 10 sugeridos" (top 10 averages among "Provável").
