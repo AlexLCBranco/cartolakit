@@ -2,6 +2,15 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch G: CT-24
+
+- Built CT-24 (v0.19.0): "Modo apresentação" (top right) makes the cards and the team bigger, hides every button that changes something (and the notepad and lessons, which are yours only), and refuses every change while on. Notes show or hide with the notes switch. The site's name and address sit on the board and on "Ver campo grande".
+- The public name is still open, so the board shows "cartolakit" for now. It lives in one place, src/site.ts: tell me the name and it is one edit.
+- Blocked CT-22: no Supabase keys yet. I wrote the clicks in SETUP.md, "Supabase and Google" (parts A to D). They are from my knowledge of those sites, not checked click by click. Part C also needs the Cloudflare address, which is not set up yet either.
+- Blocked CT-23 (waits for CT-22) and CT-25 (waits for CT-23).
+- To test by hand: whether presentation mode looks right on your own recording (only you can judge that). No live site yet (no Cloudflare keys), so there was no live check.
+- Batches still waiting: D (CT-11, CT-12 blocked), G (CT-22, CT-23, CT-25 blocked), H.
+
 ## 2026-12-09 — Batch F: CT-18, CT-19, CT-20, CT-21
 
 - Built CT-18 (v0.15.0): every board belongs to a round. At the market's close it freezes: lists, notables, trust, team and Antes notes can't change (Ao vivo and Depois notes still can). The next round starts as a copy with empty notes. "Rodadas passadas" opens each closed round. In the off-season you plan round 1 of the next season.
