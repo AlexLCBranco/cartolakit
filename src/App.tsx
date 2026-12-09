@@ -23,6 +23,8 @@ import { formationById, startersIn } from './ranking-rules';
 import { Pitch, TeamContext } from './Pitch';
 import { CLOSED_PANEL, PANEL_KEY, PANEL_KEY_LETTER, SidePanel, type Panel } from './SidePanel';
 import { benchAfterFormation, putOnBench, removeFromBench, setLuxury } from './bench';
+import { firstUsable, luxuryList, toggleLuxury } from './luxury';
+import { LuxuryColumn, LuxuryContext } from './LuxuryList';
 import { addPlayer, changeFormation, removeFromTeam, setCaptain, swapPlayer, type Team } from './team';
 import { changeBoard, isFrozen, loadRounds, notesKeyOf, pastRounds, saveRounds, type RoundBoard, type Rounds } from './rounds';
 import { Archive, archiveRoute, FrozenNotice, PastRoundsButton } from './Archive';
@@ -200,6 +202,16 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
     if (!r.full) keepTeam(r.team);
   };
   const teamValue = { inTeam: new Set(team.players), toggle: toggleInTeam };
+  // CT-12: the luxury reserve list; its first usable card is offered for the luxury place on the bench.
+  const luxuryValue = { has: (id: number) => luxuryList(lists).includes(id), toggle: (id: number) => change((l) => toggleLuxury(l, id)), readOnly: locked };
+  const offered = firstUsable(lists, team, copy, byId);
+  const luxuryOffer = offered && !locked ? {
+    p: offered,
+    onAccept: () => {
+      keepTeam(setLuxury(putOnBench(team, offered, formationById(team.formation), byId, copy.positions), offered.id));
+      setTeamMessage(`${offered.name} está no banco como reserva de luxo.`);
+    },
+  } : null;
   const onFormation = (id: number) => {
     const r = changeFormation(team, id, byId, copy.positions);
     // CT-11: a reserve whose position has no place in the new formation leaves the bench too.
@@ -241,6 +253,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
     <TeamContext.Provider value={teamValue}>
     <StartsContext.Provider value={startsView}>
     <PresentContext.Provider value={present}>
+    <LuxuryContext.Provider value={luxuryValue}>
     <div className={`board${panel.pinned ? ' board--pinned' : ''}${frozen ? ' board--frozen' : ''}${present ? ' board--present' : ''}`} data-frozen={frozen ? 'true' : 'false'} data-present={present ? 'true' : 'false'} data-lit-clubs={[...lit].join(' ')}>
       <header className="top">
         <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} starts={starts} onLineups={setLineupGame} onClub={setClubWindow} />
@@ -278,7 +291,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
           {browser && !locked && (
             <PlayerBrowser copy={copy} lists={lists} filters={browser} onFilters={setBrowser} onStar={onStar} onRank={onRank} onClose={() => setBrowser(null)} />
           )}
-          <Rankings copy={copy} lists={lists} onChange={change} readOnly={locked} formation={formation} onOpenBrowser={(position) => openBrowser({ position, clubs: [] })} />
+          <Rankings copy={copy} lists={lists} onChange={change} readOnly={locked} formation={formation} onOpenBrowser={(position) => openBrowser({ position, clubs: [] })} extraColumn={<LuxuryColumn copy={copy} lists={lists} team={team} onChange={change} readOnly={locked} />} />
         </section>
 
         <div className="side">
@@ -295,6 +308,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
             onBenchPut={(p) => { if (!locked) { keepTeam(putOnBench(team, p, formation, byId, copy.positions)); setTeamMessage(null); } }}
             onBenchRemove={(id) => { if (!locked) keepTeam(removeFromBench(team, id)); }}
             onLuxury={(id) => { if (!locked) keepTeam(setLuxury(team, id)); }}
+            luxuryOffer={luxuryOffer}
           />
           {!present && <Notepad store={notepad} slot={slot} />}
           {!present && <LessonsBox items={latestLessons} />}
@@ -313,6 +327,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         <span>Dados do Cartola copiados em {whenText(copy.copiedAt)}.</span>
       </footer>
     </div>
+    </LuxuryContext.Provider>
     </PresentContext.Provider>
     </StartsContext.Provider>
     </TeamContext.Provider>

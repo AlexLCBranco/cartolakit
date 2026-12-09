@@ -157,7 +157,9 @@ button.rank[aria-pressed='true'] { background: #183a2a; color: #8be3b0; border-c
 /* CT-6: the power rankings. Ranked cards are big enough to read in a screen recording (CT-24). */
 .rank-list, .watch-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; min-height: 2.5rem; border-radius: 6px; }
 .drop--over { outline: 1px dashed var(--accent); outline-offset: 2px; }
-.rank-empty { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+.rank-empty { display: flex; flex-direction: column; gap: 0.3rem; align-items: flex-start; }
+.rank-empty .placeholder { font-size: 0.78rem; }
+.rank-empty button { font-size: 0.78rem; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .card {
   background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 0.4rem 0.5rem;
   display: flex; flex-direction: column; gap: 0.25rem; cursor: grab; touch-action: none; user-select: none;
@@ -483,3 +485,21 @@ span.slot__captain {
 .pitch-big__bench .bench { font-size: 1rem; }
 .pitch-big__bench .bench__place { font-size: 1rem; padding: 0.4rem; }
 .pitch-big__bench .bench__title { font-size: 1.1rem; }
+
+/* CT-12: the luxury reserve list */
+.ranking-columns--seven { grid-template-columns: repeat(6, minmax(0, 1fr)) minmax(0, 0.8fr); }
+.luxury-column { border-color: #5b4a7a; }
+.luxury-column__filter { display: flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; color: var(--muted); margin-bottom: 0.35rem; }
+.luxury-column__filter select { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 0.1rem 0.25rem; min-width: 0; flex: 1; }
+.luxury-column .luxury-list { flex: 1 1 auto; max-height: none; }
+.luxury-card__pos { font-size: 0.62rem; font-weight: 700; color: #170d26; background: #b48cf2; border-radius: 4px; padding: 0 0.25rem; }
+.luxury-card__meta { font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
+.luxury-card__status { margin: 0.2rem 0 0; font-size: 0.72rem; line-height: 1.25; }
+.luxury-card--usable .luxury-card__status { color: #8be3b0; }
+.luxury-card--blocked .luxury-card__status { color: #ffb3b3; }
+.luxury-card__line { margin: 0.1rem 0 0; font-size: 0.68rem; color: var(--muted); line-height: 1.25; }
+button.rl-button { font-size: 0.64rem; padding: 0 0.3rem; line-height: 1.3; font-weight: 700; }
+button.rl-button--on { border-color: #b48cf2; color: #170d26; background: #b48cf2; }
+.watch-card__actions button.rl-button { font-size: 0.58rem; padding: 0 0.2rem; }
+.bench__offer { margin: 0.3rem 0 0; font-size: 0.74rem; color: #d9c6fb; }
+.bench__offer button { font-size: 0.7rem; padding: 0 0.35rem; margin-left: 0.2rem; }

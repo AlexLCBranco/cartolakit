@@ -18,6 +18,8 @@ interface Props {
   onPut: (p: Player) => void;
   onRemove: (id: number) => void;
   onLuxury: (id: number) => void;
+  /** CT-12: the first usable card of the luxury reserve list, offered for the luxury place; one click accepts. */
+  offer?: { p: Player; onAccept: () => void } | null;
 }
 
 /** The rule in words, for a greyed player or a red place. */
@@ -27,7 +29,7 @@ export function priceReason(p: Pick<Player, 'name' | 'price'>, problem: PricePro
   return `${p.name} custa C$ ${num2(p.price)}. ${c.name} é o titular mais barato de ${positionName} e custa C$ ${num2(c.price)}. No Cartola, o reserva não pode custar ${more} que um titular da posição dele.`;
 }
 
-export function Bench({ copy, team, lists, readOnly = false, onPut, onRemove, onLuxury }: Props) {
+export function Bench({ copy, team, lists, readOnly = false, onPut, onRemove, onLuxury, offer }: Props) {
   const [choosing, setChoosing] = useState<number | null>(null);
   const byId = new Map(copy.players.map((p) => [p.id, p]));
   const places = benchPositions(formationById(team.formation), copy.positions);
@@ -86,6 +88,12 @@ export function Bench({ copy, team, lists, readOnly = false, onPut, onRemove, on
         const problem = p ? priceProblem(p, team, byId, luxury === p.id) : null;
         return p && problem ? <p key={position} className="bench__bad-note" role="alert" data-testid="bench-reason">{priceReason(p, problem, name(position))} Troque o reserva ou o titular.</p> : null;
       })}
+      {offer && !readOnly && luxury !== offer.p.id && (
+        <p className="bench__offer" data-testid="luxury-offer">
+          Sua lista de reserva de luxo sugere {offer.p.name} ({name(offer.p.position)}).{' '}
+          <button type="button" onClick={offer.onAccept} title={`Põe ${offer.p.name} no banco como reserva de luxo.`}>Usar {offer.p.name}</button>
+        </p>
+      )}
       {choosing !== null && !readOnly && places.includes(choosing) && (
         <Chooser copy={copy} team={team} lists={lists} position={choosing} byId={byId} onPick={(p) => { onPut(p); setChoosing(null); }} onClose={() => setChoosing(null)} />
       )}

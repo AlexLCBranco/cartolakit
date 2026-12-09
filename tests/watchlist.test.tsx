@@ -24,7 +24,7 @@ describe('notable players', () => {
     render(<Board copy={copy} now={now} />);
     const line = within(screen.getByRole('region', { name: 'Atacante' })).getByTestId('watch-card');
     const g = nextGame(copy, p.club)!;
-    expect(line.textContent).toBe(`${p.name}${copy.clubs[p.club]!.abbr}${num2(p.price)}× ${copy.clubs[g.opponent]!.abbr}○✎×`);
+    expect(line.textContent).toBe(`${p.name}${copy.clubs[p.club]!.abbr}${num2(p.price)}× ${copy.clubs[g.opponent]!.abbr}○✎RL×`); // RL: CT-12
   });
 
   it('pointing at a line opens his full numbers; leaving closes them', () => {

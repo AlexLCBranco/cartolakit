@@ -21,6 +21,7 @@ import { CoachLine } from './Coach';
 import { isCoach } from './team';
 import { NotStartingFlag } from './Lineups';
 import { usePresent } from './present';
+import { RlButton } from './LuxuryList';
 import { probableStatus, movePlayer, removePlayer, startersIn, startWithSuggested, suggested, type Formation, type ListKind } from './ranking-rules';
 
 interface Props {
@@ -31,6 +32,8 @@ interface Props {
   onOpenBrowser: (position: number) => void;
   /** CT-18: the round is frozen: nothing can be dragged, added or taken off. */
   readOnly?: boolean;
+  /** CT-12: the luxury reserve list, the seventh column. */
+  extraColumn?: ReactNode;
 }
 
 const containerId = (kind: ListKind, position: string | number) => `${kind}:${position}`;
@@ -73,7 +76,7 @@ function useTeamClick(p: Player) {
 
 const instructions = { draggable: 'Para pegar um jogador, aperte espaço ou Enter. Use as setas para mudar de lugar. Aperte espaço ou Enter de novo para soltar, ou Esc para desistir.' };
 
-export function Rankings({ copy, lists, onChange, formation, onOpenBrowser, readOnly = false }: Props) {
+export function Rankings({ copy, lists, onChange, formation, onOpenBrowser, readOnly = false, extraColumn }: Props) {
   const positions = Object.entries(copy.positions).sort(([a], [b]) => Number(a) - Number(b));
   const byId = new Map(copy.players.map((p) => [p.id, p]));
   // While a card is dragged, the lists as they would be if it were dropped here; saved once, on drop.
@@ -124,7 +127,7 @@ export function Rankings({ copy, lists, onChange, formation, onOpenBrowser, read
 
   return (
     <DndContext accessibility={{ announcements: announcements(copy), screenReaderInstructions: instructions }} sensors={sensors} collisionDetection={collision} onDragStart={onDragStart} onDragOver={onDragOver} onDragEnd={onDragEnd} onDragCancel={() => { markDragEnd(); setMoving(null); }}>
-      <div className="ranking-columns">
+      <div className={`ranking-columns${extraColumn ? ' ranking-columns--seven' : ''}`}>
         {positions.map(([id, pos]) => {
           const position = Number(id);
           const ranked = (shown.ranked[id] ?? []).map((x) => byId.get(x)).filter((p): p is Player => p !== undefined);
@@ -166,6 +169,7 @@ export function Rankings({ copy, lists, onChange, formation, onOpenBrowser, read
             </section>
           );
         })}
+        {extraColumn}
       </div>
       {peek && !moving && <Peek p={peek.p} at={peek.at} copy={copy} />}
       <DragOverlay className="drag-overlay">{dragged ? <div className="card card--overlay"><span className="card__name">{dragged.name}</span></div> : null}</DragOverlay>
@@ -227,7 +231,7 @@ function useSortableItem(id: number, onTrustKey: () => void) {
 }
 
 /** CT-8: the trust word on a card; a click moves it on (none → alta → média → arriscado → none). */
-function TrustTag({ level, onCycle, compact = false }: { level: Trust | undefined; onCycle: () => void; compact?: boolean }) {
+export function TrustTag({ level, onCycle, compact = false }: { level: Trust | undefined; onCycle: () => void; compact?: boolean }) {
   const help = level ? TRUST_HELP[level] : 'Você ainda não disse quanto confia nele.';
   // CT-24: while presenting, the trust word is a plain label, and no word means no tag.
   const present = usePresent();
@@ -306,6 +310,7 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
       <div className="card__tags">
         <TrustTag level={t.level} onCycle={t.cycle} />
         <TeamButton name={p.name} inTeam={team.inTeam} onToggle={team.toggle} />
+        <RlButton p={p} copy={copy} />
         <NotStartingFlag p={p} />
         {nextOut && <span className="card__next" data-testid="next-out" title="O primeiro da lista que ficou fora do time: é quem entra se um titular sair.">Próximo a entrar</span>}
       </div>
@@ -375,6 +380,7 @@ const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }:
       {!present && <span className="watch-card__actions">
         {!t.level && <TrustTag level={undefined} onCycle={t.cycle} compact />}
         {!hasNote && <NoteButton id={p.id} name={p.name} />}
+        <RlButton p={p} copy={copy} />
         <button type="button" className="card__remove" aria-label={`Tirar ${p.name} dos notáveis`} title="Tirar dos notáveis" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
       </span>}
       {t.level && <TrustTag level={t.level} onCycle={t.cycle} compact />}

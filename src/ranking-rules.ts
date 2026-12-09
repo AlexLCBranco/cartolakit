@@ -35,13 +35,13 @@ export function movePlayer(lists: Lists, position: number, id: number, to: ListK
   const watch = take(lists.watch[position]);
   const target = to === 'ranked' ? ranked : watch;
   target.splice(Math.max(0, Math.min(toIndex, target.length)), 0, id);
-  return { ranked: { ...lists.ranked, [position]: ranked }, watch: { ...lists.watch, [position]: watch } };
+  return { ...lists, ranked: { ...lists.ranked, [position]: ranked }, watch: { ...lists.watch, [position]: watch } };
 }
 
 /** Takes a player off both lists of his position. */
 export function removePlayer(lists: Lists, position: number, id: number): Lists {
   const take = (ids: number[] | undefined) => (ids ?? []).filter((x) => x !== id);
-  return { ranked: { ...lists.ranked, [position]: take(lists.ranked[position]) }, watch: { ...lists.watch, [position]: take(lists.watch[position]) } };
+  return { ...lists, ranked: { ...lists.ranked, [position]: take(lists.ranked[position]) }, watch: { ...lists.watch, [position]: take(lists.watch[position]) } };
 }
 
 /** The status id Cartola calls "Provável" (DATA.md: 7 in 2026), read from the copy, not from code. */
@@ -64,6 +64,7 @@ export function startWithSuggested(lists: Lists, position: number, players: read
   if ((lists.ranked[position] ?? []).length > 0) return lists;
   const ids = players.map((p) => p.id);
   return {
+    ...lists,
     ranked: { ...lists.ranked, [position]: ids },
     watch: { ...lists.watch, [position]: (lists.watch[position] ?? []).filter((x) => !ids.includes(x)) },
   };

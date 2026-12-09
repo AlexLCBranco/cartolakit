@@ -7,6 +7,8 @@ export interface Lists {
   ranked: Record<string, number[]>;
   /** Position id → player ids of the notable players. */
   watch: Record<string, number[]>;
+  /** CT-12: the luxury reserve ranking, any position, in the user's order. Missing on lists saved before it. */
+  luxury?: number[];
 }
 
 export const EMPTY_LISTS: Lists = { ranked: {}, watch: {} };
@@ -35,6 +37,7 @@ export function toggleWatch(lists: Lists, p: P): Lists {
 export function toggleRanked(lists: Lists, p: P): Lists {
   if (whereIs(lists, p) === 'ranked') return { ...lists, ranked: { ...lists.ranked, [p.position]: without(lists.ranked[p.position], p.id) } };
   return {
+    ...lists,
     ranked: { ...lists.ranked, [p.position]: [...(lists.ranked[p.position] ?? []), p.id] },
     watch: { ...lists.watch, [p.position]: without(lists.watch[p.position], p.id) },
   };

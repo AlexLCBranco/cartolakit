@@ -35,6 +35,7 @@ interface Props {
   onBenchPut: (p: Player) => void;
   onBenchRemove: (id: number) => void;
   onLuxury: (id: number) => void;
+  luxuryOffer?: { p: Player; onAccept: () => void } | null;
   /** CT-18: the round is frozen: the team is shown as it was at the close, and nothing on it can change. */
   readOnly?: boolean;
 }
@@ -69,7 +70,7 @@ export function Pitch(props: Props) {
       <Money key={m.budget} price={m.price} budget={m.budget} left={m.left} over={m.over} onBudget={onBudget} readOnly={props.readOnly} present={present} />
       {message && <p className="team__message" role="status" data-testid="team-message">{message}</p>}
       <Field {...props} />
-      <Bench copy={copy} team={team} lists={props.lists} readOnly={props.readOnly || present} onPut={props.onBenchPut} onRemove={props.onBenchRemove} onLuxury={props.onLuxury} />
+      <Bench copy={copy} team={team} lists={props.lists} readOnly={props.readOnly || present} onPut={props.onBenchPut} onRemove={props.onBenchRemove} onLuxury={props.onLuxury} offer={props.luxuryOffer} />
       {team.players.length === 0 && !props.readOnly && <p className="placeholder team__help">Clique num jogador das suas listas para pôr ele no campo.</p>}
       {big && (
         <div className="pitch-big" role="dialog" aria-modal="true" aria-label="Seu time no campo grande" data-testid="pitch-big">

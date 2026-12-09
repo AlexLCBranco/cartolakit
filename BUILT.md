@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-12 — Luxury reserve ranking (v0.21.0)
+  "RL" on any player card adds him to a seventh list, "Reserva de luxo", which mixes positions; each card says whether your team lets him be the luxury reserve, whom he could replace and which reserve he would push off the bench, and the bench offers the first one that fits.
 - CT-11 — The bench, with the price rule checked for you (v0.20.0)
   Under the pitch, "Banco de reservas" has one place per position of the formation; a click lists that position's ranking with the too dear players greyed and the reason in words, a reserve who becomes too dear after a starter change turns red, and "RL" marks the luxury reserve.
 - CT-24 — Made to be shown on video (v0.19.0)
