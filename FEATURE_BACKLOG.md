@@ -101,3 +101,26 @@ Claude's proposal on 2026-12-09 after the owner said of using it on fullbacks "w
 - From the archived rounds (CT-19): per position, how many times the luxury reserve came in and the points gained in total.
 - The same line for followed teams (CT-27) if their saved lineups say who the luxury reserve was.
 - Tests: the totals add up from three archived rounds in the fixtures.
+
+### CT-31 — A new design for the planner
+**In short:** The planner screen gets a new look, because the owner finds the current one ugly: more players visible at once, names no longer cut, less clutter.
+**Batch:** I
+Blocked: has the owner seen the finished planned version and said what the new design should be? waits for cartolakit CT-22, CT-23, CT-25, CT-26, CT-27, CT-28, CT-29, CT-30
+
+From the owner, 2026-12-09, after trying v0.21.0 on his PC: "looks ugly as fuck"; "put that its ugly and it really needs a new design in the backlog after everything planned is built i want to see the final planned version first".
+- This is built last: only after every other planned item has shipped and the owner has looked at that version. Do not restyle anything before then. Any item added to this backlog later goes above this one.
+- The design is Claude's to define (owner, 2026-12-09: he names the functions, Claude defines the design). Nothing is removed: every function stays.
+- What Claude chat saw in v0.21.0 at 1920×1080 with the 2026 fixtures (a starting point, to be redone on the finished version):
+  - Seven list columns of about 210px each: player names are cut ("Vitor …", "Rona…"), "Começar com 10 sugeridos" is cut, and one badge spills outside its card.
+  - Each player card is about 130px tall, so three and a half players show per list.
+  - The "Reserva de luxo" list takes a full-height column for a handful of players.
+  - The pitch is mostly empty green, with small places and the coach in a corner.
+  - The games strip repeats one orange "Conferir quem joga" button and one green badge on all ten games, in very small text.
+  - Everything has the same weight: small grey text, thin borders.
+- Claude chat's proposal, not yet accepted by the owner (he wants to see the finished version first):
+  - One-line player rows (rank, full name, club, price, trust colour); the rest shows on click or hover.
+  - The luxury reserve list moves under the bench, so the lists go back to six columns.
+  - A narrower coach column.
+  - A quieter games strip: one small status mark per game, details on click.
+  - Bigger places on the pitch, less empty field.
+- Tests: no player name is cut at 1920×1080 and at 1366×768; at least ten players show per list at 1920×1080 without scrolling; every existing Playwright test still passes.
