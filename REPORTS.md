@@ -2,6 +2,17 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch D: CT-11, CT-12
+
+- Your bench price rule is in RULES.md and rules/cartola-rules.json: a reserve may not cost more than the cheapest starter of his position, and the same price is allowed. The other open questions stay "not found" until the 2027 rules come out.
+- Built CT-11 (v0.20.0): "Banco de reservas" sits under the pitch, with one place per position of the formation and no coach. Click a place to see that position's ranking in your order: the ones that cost too much are greyed, with the reason. A reserve who costs too much after you change a starter turns red at once, and the reason shows under the bench. "RL" marks the luxury reserve.
+- I applied the price rule to the luxury reserve too, because CT-12's spec says so. You never said it outright, so the rules file has a switch for it (appliesToLuxuryReserve). Tell me if that's wrong.
+- Not in CT-11: the bench costs nothing from "Você tem", because RULES.md still doesn't know what the bench does to the budget. The past round's page still has no bench swap or luxury reserve lines.
+- Built CT-12 (v0.21.0): "RL" on any card adds the player to a seventh list, "Reserva de luxo". The player stays in his own list too, with the same note and trust mark. Each card says whether your team lets him be the luxury reserve, whom he could replace and which reserve he would push off the bench. The bench offers the first one that fits, and one click accepts. Drag to reorder; a filter shows one position.
+- Layout fix: the seventh column made the six lists narrower, and "Começar com 10 sugeridos" broke onto two lines, so only 24 notable players fit. It is now on one line, and 25 fit again (checked by the test).
+- To test by hand: how the bench and the seventh list feel (only you can judge that). There is no live site yet (no Cloudflare keys), so there was no live check.
+- Batches still waiting, all blocked: G (CT-22: the Supabase keys), H (CT-26: the 2027 market; CT-27: waits for CT-22; CT-28: your odds source; CT-29: the 2027 market; CT-30: waits for CT-27).
+
 ## 2026-12-09 — Batch H: none built (CT-26, CT-27, CT-30 newly blocked)
 
 - Nothing built, so there is no new version and nothing to test by hand.
