@@ -55,14 +55,6 @@ From the owner, 2026-12-09: "all i had was their description of why they were th
 - The Post note (CT-9) of any card can be flagged "erro" with one click. A "lições" page lists the flagged notes across rounds, newest first; the latest few show beside the notepad while planning. Nobody has to use it.
 - Tests: scores land on the right cards; a flagged note shows on the lessons page.
 
-### CT-21 — The round's games with their results
-**In short:** The archive of a round keeps its ten games with the final scores.
-**Batch:** F
-
-From the owner, 2026-12-09: "2nd tab was the slate with the results".
-- The strip of CT-4 for that round, with final scores, saved with the round.
-- Tests: an archived round shows its scores with the network off.
-
 ### CT-22 — Sign in and keep your boards
 **In short:** You sign in with Google and your rankings, notes and past rounds are kept on any computer.
 **Batch:** G

@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-21 — The round's games with their results (v0.16.0)
+  A past round's "Jogos" tab shows its ten games with the final scores, kept in your browser so it opens with the network off.
 - CT-18 — The round is frozen when the market closes (v0.15.0)
   When the market closes, your lists, notables, trust marks, team and Antes notes for that round stay as they were and can no longer be changed (Ao vivo and Depois notes still can); the next round starts as a copy with empty notes, and "Rodadas passadas" opens every closed round.
 - CT-17 — Team window: has this club been playing, and what comes next (v0.14.0)

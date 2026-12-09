@@ -400,3 +400,5 @@ button.league__club:hover, button.league__club:focus-visible { border-color: var
 .frozen-row__name { font-weight: 600; }
 .frozen-row__team { font-size: 0.8rem; padding: 0 0.35rem; border-radius: 4px; outline: 1px solid currentColor; }
 .frozen-row__note { flex-basis: 100%; margin: 0.1rem 0 0; font-size: 0.85rem; white-space: pre-wrap; }
+.games--archive { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.game__score { padding: 0 0.4rem; font-size: 1.05rem; }

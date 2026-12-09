@@ -2,11 +2,13 @@
 // The page has tabs, like the owner's old spreadsheet had: the round's result (CT-19), your lists next to what
 // happened (CT-20) and the round's games (CT-21). The address is #rodadas/<season>-<round>, so a round can be
 // bookmarked. Live and Post notes can still be written here; the Pre notes, the lists and the team cannot.
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Copy } from './data/copy';
 import { whenText } from './format';
 import { createNotesStore, useNote, type NotesStore } from './notes';
-import { loadRounds, notesKeyOf, pastRounds, saveRounds, type RoundBoard, type Rounds } from './rounds';
+import { fetchRoundFile } from './data/round-files';
+import { kickoffText } from './games';
+import { changeAfterClose, loadRounds, notesKeyOf, pastRounds, saveRounds, type RoundBoard, type Rounds } from './rounds';
 
 export const ARCHIVE_HASH = '#rodadas';
 export const archiveHref = (key?: string) => (key ? `${ARCHIVE_HASH}/${key}` : ARCHIVE_HASH);
@@ -44,10 +46,11 @@ export function Archive({ copy, now, roundKey }: { copy: Copy; now: number; roun
   useEffect(() => {
     document.title = board ? `${roundTitle(board)} · Rodadas passadas` : 'Rodadas passadas';
   }, [board]);
-  const change = (next: Rounds) => {
-    setRounds(next);
+  const change = useCallback((f: (r: Rounds) => Rounds) => setRounds((r) => {
+    const next = f(r);
     saveRounds(next);
-  };
+    return next;
+  }), []);
   return (
     <div className="archive">
       <header className="archive__bar">
@@ -65,20 +68,34 @@ export function Archive({ copy, now, roundKey }: { copy: Copy; now: number; roun
               </a>
             ))}
           </nav>
-          {board ? <ArchivedRound key={board.key} board={board} rounds={rounds} onChange={change} /> : <p className="placeholder">Essa rodada não está guardada neste navegador.</p>}
+          {board ? <ArchivedRound key={board.key} board={board} onChange={change} /> : <p className="placeholder">Essa rodada não está guardada neste navegador.</p>}
         </div>
       )}
     </div>
   );
 }
 
-type Tab = 'lists';
-const TABS: { id: Tab; label: string }[] = [{ id: 'lists', label: 'Suas listas' }];
+type Tab = 'lists' | 'games';
+const TABS: { id: Tab; label: string }[] = [{ id: 'lists', label: 'Suas listas' }, { id: 'games', label: 'Jogos' }];
 
-function ArchivedRound({ board }: { board: RoundBoard; rounds: Rounds; onChange: (r: Rounds) => void }) {
+function ArchivedRound({ board, onChange }: { board: RoundBoard; onChange: (f: (r: Rounds) => Rounds) => void }) {
   const [tab, setTab] = useState<Tab>('lists');
   const notes = useMemo(() => createNotesStore(notesKeyOf(board.key)), [board.key]);
   useEffect(() => notes.listen(), [notes]);
+  // The round's final numbers: read once from our copy, then kept with the round (the archive then works offline).
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    if (board.final) return;
+    let live = true;
+    void fetchRoundFile(board.season, board.round).then((final) => {
+      if (!live) return;
+      setAsked(true);
+      if (final) onChange((r) => changeAfterClose(r, board.key, { final }));
+    });
+    return () => { live = false; };
+    // asked once per round shown
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [board.key]);
   return (
     <section className="archive__round" aria-label={roundTitle(board)} data-testid="archived-round">
       <h2>{roundTitle(board)}</h2>
@@ -89,6 +106,7 @@ function ArchivedRound({ board }: { board: RoundBoard; rounds: Rounds; onChange:
         ))}
       </div>
       {tab === 'lists' && <FrozenLists board={board} notes={notes} />}
+      {tab === 'games' && <RoundGames board={board} waiting={!board.final && !asked} />}
     </section>
   );
 }
@@ -142,4 +160,32 @@ function FrozenLists({ board, notes }: { board: RoundBoard; notes: NotesStore })
 function PreNote({ notes, id }: { notes: NotesStore; id: number }) {
   const note = useNote(notes, String(id));
   return note.pre ? <p className="frozen-row__note" data-testid="pre-note"><span className="muted">Antes:</span> {note.pre}</p> : null;
+}
+
+/** CT-21: the round's games with their final scores, as saved with the round. */
+function RoundGames({ board, waiting }: { board: RoundBoard; waiting: boolean }) {
+  const games = board.final?.games ?? board.games ?? [];
+  const club = (id: number) => board.clubs?.[id] ?? '?';
+  const scored = games.filter((g) => g.homeScore !== null && g.awayScore !== null).length;
+  if (games.length === 0) return <p className="placeholder">{waiting ? 'Carregando os jogos…' : 'Os jogos desta rodada não ficaram guardados.'}</p>;
+  return (
+    <section aria-label="Jogos da rodada" data-testid="round-games">
+      {scored < games.length && (
+        <p className="muted">{waiting ? 'Carregando os placares…' : scored === 0 ? 'Os placares ainda não chegaram. Eles aparecem aqui quando os jogos acabarem.' : 'Alguns placares ainda não chegaram.'}</p>
+      )}
+      <ul className="games games--archive">
+        {games.map((g) => (
+          <li key={g.id} className={`game${g.valid ? '' : ' game--void'}`} data-testid="archived-game">
+            <div className="game__teams">
+              <span>{club(g.home)}</span>
+              <b className="game__score" data-testid="game-score">{g.homeScore === null || g.awayScore === null ? '×' : `${g.homeScore} × ${g.awayScore}`}</b>
+              <span>{club(g.away)}</span>
+            </div>
+            {g.kickoff && <div className="game__when">{kickoffText(g.kickoff)}</div>}
+            {!g.valid && <div className="badge badge--void" title="Este jogo não valeu pontos nesta rodada do Cartola.">Não contou na rodada</div>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }

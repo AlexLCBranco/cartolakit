@@ -189,6 +189,23 @@ export function clubRecent(scores: readonly RawScores[], coachPosition: number |
 const brasilia = (s: string) => `${s.replace(' ', 'T')}-03:00`;
 const num = (v: number | null | undefined) => (typeof v === 'number' ? v : null);
 
+/** Cartola's games, as the site keeps them, in kickoff order. */
+export const toGames = (games: readonly RawGame[]): Game[] =>
+  games
+    .map((g) => ({
+      id: g.partida_id,
+      home: g.clube_casa_id,
+      away: g.clube_visitante_id,
+      homePos: num(g.clube_casa_posicao),
+      awayPos: num(g.clube_visitante_posicao),
+      kickoff: g.partida_data ? brasilia(g.partida_data) : '',
+      stadium: g.local ?? '',
+      valid: g.valida,
+      homeScore: num(g.placar_oficial_mandante),
+      awayScore: num(g.placar_oficial_visitante),
+    }))
+    .sort((a, b) => a.kickoff.localeCompare(b.kickoff));
+
 export function makeCopy(raw: RawCartola, copiedAt: Date): Copy {
   const playing = new Set(raw.games.partidas.flatMap((g) => [g.clube_casa_id, g.clube_visitante_id]));
   for (const p of raw.market.atletas) playing.add(p.clube_id);
@@ -210,20 +227,7 @@ export function makeCopy(raw: RawCartola, copiedAt: Date): Copy {
     positions: Object.fromEntries(Object.entries(raw.market.posicoes).map(([id, p]) => [id, { name: p.nome, abbr: p.abreviacao }])),
     statuses: Object.fromEntries(Object.entries(raw.market.status).map(([id, s]) => [id, s.nome])),
     clubs,
-    games: raw.games.partidas
-      .map((g) => ({
-        id: g.partida_id,
-        home: g.clube_casa_id,
-        away: g.clube_visitante_id,
-        homePos: num(g.clube_casa_posicao),
-        awayPos: num(g.clube_visitante_posicao),
-        kickoff: brasilia(g.partida_data),
-        stadium: g.local ?? '',
-        valid: g.valida,
-        homeScore: num(g.placar_oficial_mandante),
-        awayScore: num(g.placar_oficial_visitante),
-      }))
-      .sort((a, b) => a.kickoff.localeCompare(b.kickoff)),
+    games: toGames(raw.games.partidas),
     players: raw.market.atletas.map((p) => ({
       id: p.atleta_id,
       name: p.apelido,

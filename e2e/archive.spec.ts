@@ -1,6 +1,9 @@
 // CT-18 to CT-21: past rounds, on the real build. A closed round is seeded in the browser as CT-18 saves it.
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { FIXTURE_COPIED_AT } from '../src/data/copy';
+
+const round5 = JSON.parse(readFileSync('fixtures/2026/partidas/5.json', 'utf8')) as { partidas: { placar_oficial_mandante: number; placar_oficial_visitante: number }[] };
 
 const rounds = {
   current: '2027-1',
@@ -11,7 +14,6 @@ const rounds = {
       trust: { 102928: 'alta' },
       team: { formation: 3, players: [102928, 94583, 80287], captain: 80287, budget: 100 },
       people: { 102928: { name: 'Canobbio', club: 266, position: 5 }, 94583: { name: 'Atacante B', club: 262, position: 5 }, 80287: { name: 'Atacante C', club: 275, position: 5 } },
-      clubs: { 266: 'FLU', 262: 'FLA', 275: 'PAL' },
       positions: { 5: 'Atacante' },
     },
     '2027-1': { key: '2027-1', season: 2027, round: 1, closeAt: null, closed: false, changedAt: null, lists: { ranked: {}, watch: {} }, trust: {}, team: { formation: 4, players: [], captain: null, budget: 100 } },
@@ -36,4 +38,20 @@ test('a past round opens from the board, read-only, as it was at the close', asy
   await expect(round.getByTestId('frozen-row').first()).toContainText('Canobbio');
   await page.getByTestId('back-to-board').click();
   await expect(page.getByRole('region', { name: 'Seu time' })).toBeVisible();
+});
+
+test('CT-21: the round keeps its ten games with the final scores, also with the network off', async ({ page }) => {
+  await page.goto('/#rodadas/2026-5');
+  const round = page.getByTestId('archived-round');
+  await round.getByRole('tab', { name: 'Jogos' }).click();
+  const scores = round.getByTestId('game-score');
+  await expect(scores).toHaveCount(10);
+  const want = round5.partidas.map((g) => `${g.placar_oficial_mandante} × ${g.placar_oficial_visitante}`).sort();
+  expect((await scores.allTextContents()).sort()).toEqual(want);
+  // Our copy's files can no longer be reached: the round still shows its scores, kept in the browser.
+  await page.route('**/data/rodadas/**', (route) => route.abort());
+  await page.reload();
+  await page.getByTestId('archived-round').getByRole('tab', { name: 'Jogos' }).click();
+  await expect(page.getByTestId('game-score')).toHaveCount(10);
+  expect((await page.getByTestId('game-score').allTextContents()).sort()).toEqual(want);
 });

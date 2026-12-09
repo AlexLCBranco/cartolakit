@@ -3,15 +3,27 @@
 //                               were not all played in the live copy, for the league table); the deploy timer runs this every 3 hours.
 //                               Every 6 hours it also asks ESPN for each club's games in every competition (CT-17): about 41 requests
 //   npm run snapshot:fixtures   builds the same file from fixtures/2026 (tests and local runs: no network)
+// Every finished round of the season also gets its own small file, public/data/rodadas/<season>-<round>.json, with its
+// games and every player's final score (CT-19 to CT-21). The last 5 rounds come from the scores asked above; older
+// ones are kept from the live site's files, and a round the live site does not have yet is asked once (1 request).
 // If Cartola does not answer, it keeps the copy the live site already has (SITE_URL), with its old time, so the page
 // says the copy is old. With no copy to keep, it fails and nothing is deployed: the live site keeps its last copy.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { makeRoundFile, roundPath } from '../src/data/round-files.ts';
+import type { RoundScores } from '../src/rounds.ts';
 import { clubGamesDue, espnIds, fixtureClubGames, LAST_YEAR_BELOW, makeClubGames, nextUrl, seasonUrl, teamsUrl, yearInBrazil, type ClubGames, type RawEspnEvent, type RawEspnTeams } from '../src/data/club-games.ts';
 import { makeCopy, COPY_PATH, FIXTURE_COPIED_AT, finishedFromCopy, recentRounds, roundsToAsk, type Copy, type RawCartola, type RawGame, type RawScores } from '../src/data/copy.ts';
 
 const OUT = `public${COPY_PATH}`;
 const API = 'https://api.cartola.globo.com';
+
+/** What a run already has for the round files: the scores and the games it read, by round. */
+interface Known { scores: Map<number, RawScores>; games: Map<number, RawGame[]> }
+const saveRound = (f: RoundScores) => {
+  mkdirSync('public/data/rodadas', { recursive: true });
+  writeFileSync(`public${roundPath(f.season, f.round)}`, JSON.stringify(f));
+};
 
 const save = (copy: Copy) => {
   mkdirSync('public/data', { recursive: true });
@@ -25,7 +37,43 @@ function fromFixtures(): Copy {
   const scores = recentRounds(status).map((r) => read(`pontuados/${r}.json`) as RawScores);
   const season = roundsToAsk(status.rodada_atual, status.temporada, null).map((r) => read(`partidas/${r}.json`));
   const copy = makeCopy({ status, market: read('atletas_mercado.json'), games: read(`partidas/${status.rodada_atual}.json`), clubs: read('clubes.json'), scores, season }, FIXTURE_COPIED_AT);
+  for (const r of copy.finishedRounds ?? []) saveRound(makeRoundFile(copy.season, r, read(`partidas/${r}.json`).partidas, read(`pontuados/${r}.json`)));
+  console.log(`snapshot: ${copy.finishedRounds?.length ?? 0} round files`);
   return { ...copy, clubGames: fixtureClubGames(copy.clubs, read, FIXTURE_COPIED_AT) };
+}
+
+/** A file the live site has (SITE_URL), or null. Our own plain files: free, and not Cartola. */
+async function fromLiveSite<T>(path: string): Promise<T | null> {
+  const site = process.env.SITE_URL;
+  if (!site) return null;
+  try {
+    const r = await fetch(new URL(path, site), { signal: AbortSignal.timeout(30_000) });
+    return r.ok ? ((await r.json()) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** CT-19 to CT-21: a file for every finished round of the copy's season. `ask` is Cartola, or null when it is not answering. */
+async function roundFiles(copy: Copy, known: Known, ask: ((path: string) => Promise<unknown>) | null) {
+  let kept = 0, asked = 0, missing = 0;
+  for (const r of copy.finishedRounds ?? []) {
+    const scores = known.scores.get(r);
+    const games = known.games.get(r);
+    if (scores && games) { saveRound(makeRoundFile(copy.season, r, games, scores)); continue; }
+    const live = await fromLiveSite<RoundScores>(roundPath(copy.season, r));
+    if (live) { saveRound(live); kept++; continue; }
+    if (!ask) { missing++; continue; }
+    try {
+      const [s, g] = await Promise.all([scores ?? ask(`/atletas/pontuados/${r}`), games ?? ask(`/partidas/${r}`).then((x) => (x as { partidas: RawGame[] }).partidas)]);
+      saveRound(makeRoundFile(copy.season, r, g as RawGame[], s as RawScores));
+      asked++;
+    } catch (e) {
+      missing++;
+      console.error(`snapshot: no file for round ${r} (${(e as Error).message})`);
+    }
+  }
+  console.log(`snapshot: round files: ${kept} kept from the live site, ${asked} asked from Cartola, ${missing} missing`);
 }
 
 /** The copy the live site has now (SITE_URL), or null. */
@@ -42,7 +90,7 @@ async function liveCopy(): Promise<Copy | null> {
   }
 }
 
-async function fromCartola(last: Copy | null): Promise<Copy> {
+async function fromCartola(last: Copy | null, known: Known): Promise<{ copy: Copy; get: (path: string) => Promise<unknown> }> {
   // A plain browser User-Agent was enough in CT-1 (DATA.md); no key, no cookie.
   const get = async (path: string) => {
     const r = await fetch(API + path, { headers: { 'user-agent': 'Mozilla/5.0', accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
@@ -54,6 +102,7 @@ async function fromCartola(last: Copy | null): Promise<Copy> {
   let scores: RawScores[] | undefined;
   try {
     scores = (await Promise.all(recentRounds(status).map((r) => get(`/atletas/pontuados/${r}`)))) as RawScores[];
+    for (const s of scores) known.scores.set(s.rodada, s);
   } catch (e) {
     console.error(`snapshot: no recent scores (${(e as Error).message})`);
   }
@@ -65,12 +114,13 @@ async function fromCartola(last: Copy | null): Promise<Copy> {
     const asked: { rodada: number; partidas: RawGame[] }[] = [];
     for (const r of ask) asked.push(await get(`/partidas/${r}`)); // one at a time: up to 38 on the first run, then 1 or 2
     season = [...kept, ...asked];
+    for (const r of asked) known.games.set(r.rodada, r.partidas);
     console.log(`snapshot: ${ask.length} rounds asked for the table, ${kept.length} kept from the live copy`);
   } catch (e) {
     console.error(`snapshot: no league table (${(e as Error).message})`);
   }
   const copy = makeCopy({ status, market, games, clubs, scores, season } as RawCartola, new Date());
-  return { ...copy, clubGames: await fromEspn(copy, last) };
+  return { copy: { ...copy, clubGames: await fromEspn(copy, last) }, get };
 }
 
 /** CT-17: each club's games from ESPN, at most every 6 hours; between those runs the live copy's are kept. If ESPN does
@@ -121,8 +171,11 @@ async function fromEspn(copy: Copy, last: Copy | null): Promise<ClubGames | null
 if (process.argv.includes('--fixtures')) save(fromFixtures());
 else {
   const last = await liveCopy();
+  const known: Known = { scores: new Map(), games: new Map() };
   try {
-    save(await fromCartola(last));
+    const { copy, get } = await fromCartola(last, known);
+    save(copy);
+    await roundFiles(copy, known, get);
   } catch (e) {
     console.error(`snapshot: Cartola did not answer (${(e as Error).message})`);
     if (!last) {
@@ -131,5 +184,6 @@ else {
     }
     console.log("snapshot: keeping the live site's last copy");
     save(last);
+    await roundFiles(last, known, null);
   }
 }
