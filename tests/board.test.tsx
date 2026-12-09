@@ -48,7 +48,7 @@ describe('Board', () => {
     expect(screen.queryByRole('complementary')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Tabela' }));
     fireEvent.click(screen.getByRole('button', { name: 'Fixar' }));
-    expect(screen.getByRole('complementary', { name: 'Tabela do campeonato' })).toBeTruthy();
+    expect(screen.getByRole('complementary', { name: 'Painel lateral' })).toBeTruthy();
     unmount();
     render(<Board copy={copy} now={fresh} />);
     expect(screen.getByRole('button', { name: 'Soltar' })).toBeTruthy();

@@ -86,9 +86,9 @@ describe('the side panel', () => {
   it('shows the table with its key, and marks this round\'s game beside each club', () => {
     render(<Board copy={copy} now={now} />);
     fireEvent.click(screen.getByRole('button', { name: 'Tabela' }));
-    const panel = screen.getByRole('complementary', { name: 'Tabela do campeonato' });
+    const panel = screen.getByRole('complementary', { name: 'Painel lateral' });
     expect(within(panel).getByRole('tab', { name: 'Tabela' }).getAttribute('aria-selected')).toBe('true');
-    expect(within(panel).getAllByRole('tab')).toHaveLength(1); // the odds tab comes with CT-28: no empty tab
+    expect(within(panel).getAllByRole('tab').map((t) => t.textContent)).toEqual(['Tabela', 'Cotações']); // CT-28 added the odds tab
     const rows = within(panel).getAllByTestId('league-row');
     expect(rows).toHaveLength(20);
     expect(rows[0]!.textContent).toMatch(/^1FLACHA, casa82/); // Flamengo 1st with 82 points, at home against Chapecoense (20th)
@@ -98,7 +98,7 @@ describe('the side panel', () => {
   it('opens and closes with the T key, but not while typing', () => {
     render(<Board copy={copy} now={now} />);
     fireEvent.keyDown(window, { key: 't' });
-    expect(screen.getByRole('complementary', { name: 'Tabela do campeonato' })).toBeTruthy();
+    expect(screen.getByRole('complementary', { name: 'Painel lateral' })).toBeTruthy();
     fireEvent.keyDown(window, { key: 'T' });
     expect(screen.queryByRole('complementary')).toBeNull();
     const input = document.createElement('input');

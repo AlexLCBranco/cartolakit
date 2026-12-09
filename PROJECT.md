@@ -89,7 +89,7 @@ eventually make money from this"). How (ads, a paid plan, sponsors) is not decid
 
 - Whether Cartola's data is reachable and what exactly it holds (blocked from chat).
 - Every rule in CT-2 comes from unofficial pages.
-- Open-Meteo's and The Odds API's free terms for a public site.
+- Open-Meteo's free terms for a public site. (The Odds API's were read for CT-28: DATA.md.)
 - What footykit, boardkit and the Slate already have that can be reused.
 
 ## Open decisions (the owner's)
@@ -99,4 +99,4 @@ eventually make money from this"). How (ads, a paid plan, sponsors) is not decid
 - The domain and when to move to a paid hosting plan.
 - The owner will make this repo private once the app is public ("once the app is public we make the thing
   private"); check then that backlogkit can still read it.
-- The odds source (CT-28): asked in that item.
+- The odds source (CT-28): decided 2026-12-09, The Odds API's free plan (DATA.md, "The Odds API").

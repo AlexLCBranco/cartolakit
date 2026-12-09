@@ -1,6 +1,7 @@
 // Writes our copy of Cartola's data to public/data/cartola.json, which the build publishes as a plain file.
 //   npm run snapshot            asks Cartola (4 requests, plus 5 for the last rounds' scores, plus the rounds whose games
 //                               were not all played in the live copy, for the league table); the deploy timer runs this every 3 hours.
+//                               Twice a day, on the timer's runs only, it also asks The Odds API for the round's odds (CT-28): 1 credit a call
 //                               Every 6 hours it also asks ESPN for each club's games in every competition (CT-17): about 41 requests
 //   npm run snapshot:fixtures   builds the same file from fixtures/2026 (tests and local runs: no network)
 // Every finished round of the season also gets its own small file, public/data/rodadas/<season>-<round>.json, with its
@@ -13,6 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { makeRoundFile, roundPath } from '../src/data/round-files.ts';
 import type { RoundScores } from '../src/rounds.ts';
 import { clubGamesDue, espnIds, fixtureClubGames, LAST_YEAR_BELOW, makeClubGames, nextUrl, seasonUrl, teamsUrl, yearInBrazil, type ClubGames, type RawEspnEvent, type RawEspnTeams } from '../src/data/club-games.ts';
+import { matchOdds, oddsDue, oddsUrl, type Odds, type RawOddsEvent } from '../src/data/odds.ts';
 import { makeCopy, COPY_PATH, FIXTURE_COPIED_AT, finishedFromCopy, recentRounds, roundsToAsk, type Copy, type RawCartola, type RawGame, type RawScores } from '../src/data/copy.ts';
 
 const OUT = `public${COPY_PATH}`;
@@ -39,7 +41,8 @@ function fromFixtures(): Copy {
   const copy = makeCopy({ status, market: read('atletas_mercado.json'), games: read(`partidas/${status.rodada_atual}.json`), clubs: read('clubes.json'), scores, season }, FIXTURE_COPIED_AT);
   for (const r of copy.finishedRounds ?? []) saveRound(makeRoundFile(copy.season, r, read(`partidas/${r}.json`).partidas, read(`pontuados/${r}.json`)));
   console.log(`snapshot: ${copy.finishedRounds?.length ?? 0} round files`);
-  return { ...copy, clubGames: fixtureClubGames(copy.clubs, read, FIXTURE_COPIED_AT) };
+  const { byGame } = matchOdds(read('odds/odds.json') as RawOddsEvent[], copy.games, copy.clubs);
+  return { ...copy, clubGames: fixtureClubGames(copy.clubs, read, FIXTURE_COPIED_AT), odds: { copiedAt: FIXTURE_COPIED_AT.toISOString(), byGame, remaining: null } };
 }
 
 /** A file the live site has (SITE_URL), or null. Our own plain files: free, and not Cartola. */
@@ -120,7 +123,7 @@ async function fromCartola(last: Copy | null, known: Known): Promise<{ copy: Cop
     console.error(`snapshot: no league table (${(e as Error).message})`);
   }
   const copy = makeCopy({ status, market, games, clubs, scores, season } as RawCartola, new Date());
-  return { copy: { ...copy, clubGames: await fromEspn(copy, last) }, get };
+  return { copy: { ...copy, clubGames: await fromEspn(copy, last), odds: await fromOddsApi(copy, last) }, get };
 }
 
 /** CT-17: each club's games from ESPN, at most every 6 hours; between those runs the live copy's are kept. If ESPN does
@@ -166,6 +169,36 @@ async function fromEspn(copy: Copy, last: Copy | null): Promise<ClubGames | null
     return kept;
   }
   return makeClubGames(ids, new Map(Object.values(copy.clubs).map((c) => [c.id, c.abbr])), feeds, at);
+}
+
+/** CT-28: the round's odds, at most twice a day (oddsDue); between those runs, and when the key is missing or The Odds
+ * API does not answer, the live copy's odds are kept with their old time (the tab then says they may have changed). */
+async function fromOddsApi(copy: Copy, last: Copy | null): Promise<Odds | null> {
+  const kept = last?.odds ?? null;
+  const now = new Date();
+  if (!oddsDue(process.env.GITHUB_EVENT_NAME, now, kept)) {
+    console.log(`snapshot: odds kept from the live copy (${kept?.copiedAt ?? 'none yet'})`);
+    return kept;
+  }
+  const key = process.env.ODDS_API_KEY;
+  if (!key) {
+    console.log('snapshot: no ODDS_API_KEY (SETUP.md): no odds asked');
+    return kept;
+  }
+  try {
+    const r = await fetch(oddsUrl, { headers: { 'x-api-key': key, accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const events = (await r.json()) as RawOddsEvent[];
+    const left = r.headers.get('x-requests-remaining');
+    const remaining = left === null || left === '' || !Number.isFinite(Number(left)) ? null : Math.round(Number(left));
+    const { byGame, unmatched } = matchOdds(events, copy.games, copy.clubs);
+    console.log(`snapshot: odds: ${events.length} games from The Odds API, ${Object.keys(byGame).length} matched to this round, cost ${r.headers.get('x-requests-last') ?? '?'} credit(s), ${remaining ?? '?'} left this month`);
+    for (const u of unmatched) console.log(`snapshot: odds not matched to a game of this round: ${u}`);
+    return { copiedAt: now.toISOString(), byGame, remaining };
+  } catch (e) {
+    console.error(`snapshot: The Odds API did not answer (${(e as Error).message}); keeping the live copy's odds`);
+    return kept;
+  }
 }
 
 if (process.argv.includes('--fixtures')) save(fromFixtures());

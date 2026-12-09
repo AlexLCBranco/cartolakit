@@ -37,7 +37,7 @@ test('everything is in view at once on a full desktop window, with no page scrol
   await page.getByRole('button', { name: 'Tabela' }).click();
   await page.getByRole('button', { name: 'Fixar' }).click();
   for (const name of ['Jogos da rodada', 'Goleiro', 'Técnico', 'Seu time', 'Suas anotações']) await expect(page.getByRole('region', { name })).toBeInViewport({ ratio: 1 });
-  await expect(page.getByRole('complementary', { name: 'Tabela do campeonato' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('complementary', { name: 'Painel lateral' })).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight)).toBe(true);
 });
 
@@ -80,7 +80,7 @@ test('/version.json gives the version, the commit and the build time', async ({ 
 test('CT-14: the table slides in with the T key, fits the pinned panel, and lights the clubs of a game pointed at', async ({ page }) => {
   await open(page, FIXTURE_COPIED_AT.getTime());
   await expect(page.getByRole('region', { name: 'Goleiro' })).toBeVisible();
-  const panel = page.getByRole('complementary', { name: 'Tabela do campeonato' });
+  const panel = page.getByRole('complementary', { name: 'Painel lateral' });
   // The key listener is attached just after the first paint: under a loaded full run the first press can come before it.
   await expect(async () => {
     if ((await panel.count()) === 0) await page.keyboard.press('t');

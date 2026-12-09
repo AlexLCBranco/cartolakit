@@ -4,8 +4,11 @@
 # Why GitHub's timer and not Cloudflare's: a Cloudflare timer runs server code, which cannot change the plain files
 # the site is made of; serving the copy from server code would make every visit count against the free plan's
 # 100,000 requests a day. Plain files are free and unlimited, so the copy is built into the site, and each run is
-# 4 requests to Cartola, whatever the number of visitors (and every 6 hours about 41 to ESPN for the club games, CT-17).
-# Needs the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID and the variable SITE_URL (SETUP.md).
+# 4 requests to Cartola, whatever the number of visitors (and every 6 hours about 41 to ESPN for the club games, CT-17;
+# and on the 9:17 and 21:17 UTC runs only, 1 credit at The Odds API for the round's odds, CT-28: at most 62 of the
+# free plan's 500 credits a month; pushes and manual runs never ask it).
+# Needs the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID and the variable SITE_URL (SETUP.md),
+# and the secret ODDS_API_KEY for the odds (without it the site keeps working, with no odds).
 # Until they exist, this workflow skips the publish step and says so.
 name: Deploy
 
@@ -38,6 +41,7 @@ jobs:
         run: npm run snapshot
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
       - run: npm run build
       - name: Publish to Cloudflare
         env:

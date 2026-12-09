@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import rules from '../rules/cartola-rules.json';
 import type { Copy, Player } from './data/copy';
+import { oddsText, winOdds } from './data/odds';
 import { num2 } from './players';
 
 const DIVISOR: number = rules.coach.pointsDivisor;
@@ -50,6 +51,18 @@ function RecentLine({ copy, club }: { copy: Copy; club: number }) {
   return <p className="coach__recent" data-testid="coach-recent" title={help}>{recentText(copy, club)}</p>;
 }
 
+/** CT-28: "Cotação da vitória do FLA: 1,40." from the same copy as the odds tab, or null when there are none. */
+export function coachOddsText(copy: Pick<Copy, 'odds' | 'games' | 'clubs'>, club: number): string | null {
+  const o = winOdds(copy.odds, copy.games, club);
+  return o === null ? null : `Cotação da vitória do ${copy.clubs[club]?.abbr ?? '?'}: ${oddsText(o)}.`;
+}
+
+function OddsLine({ copy, club }: { copy: Copy; club: number }) {
+  const text = coachOddsText(copy, club);
+  if (!text) return null;
+  return <p className="coach__odds" data-testid="coach-odds" title="O que as casas de aposta pagam se o clube ganhar. Quanto menor, mais elas acham que ele ganha. Todas as cotações estão na aba Cotações do painel (tecla T).">{text}</p>;
+}
+
 /** The coach's rule in plain Portuguese: what a 5-year-old reads when he taps "Como ele pontua?". */
 export const COACH_RULE: readonly string[] = [
   'O técnico ganha pontos pelo time dele inteiro.',
@@ -69,6 +82,7 @@ export function CoachLine({ p, copy }: { p: Player; copy: Copy }) {
         {g && !g.valid && <span className="muted"> · não conta</span>}
       </p>
       <RecentLine copy={copy} club={p.club} />
+      <OddsLine copy={copy} club={p.club} />
       <button
         type="button"
         className="coach__rule-button"

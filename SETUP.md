@@ -76,3 +76,14 @@ page gets fixed.
    - Name `SUPABASE_PUBLISHABLE_KEY`, value: the key from A4.
 2. Tell Claude it is done. Claude then builds CT-22: sign-in, moving your boards to the account, and the small
    timed ping that stops Supabase from pausing the project after a week with no visits.
+
+## The Odds API: the odds tab (CT-28)
+
+The odds come from The Odds API's free plan (500 credits a month). Our timer uses at most 62 a month (DATA.md,
+"The Odds API"). Without the key the site works the same, with "Ainda não temos as cotações desta rodada" in the tab.
+
+1. Go to https://the-odds-api.com → **Get API Key** → the free plan (**Starter**). Give your email; the key comes by email.
+2. Go to https://github.com/AlexLCBranco/cartolakit/settings/secrets/actions → **New repository secret**:
+   name `ODDS_API_KEY`, value: the key. (A secret, not a variable: anyone with the key could spend your credits.)
+3. Nothing else. The next timer run at 06:17 or 18:17 Brasília time asks for the odds. Pushes and manual runs never
+   ask, so they never spend credits. (The timer only publishes once Cloudflare is set up, above.)

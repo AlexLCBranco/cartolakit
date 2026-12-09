@@ -259,7 +259,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} starts={starts} onLineups={setLineupGame} onClub={setClubWindow} />
         {present && <Brand />}
         <PresentToggle on={present} onChange={changePresent} />
-        <button type="button" className="panel-toggle" aria-expanded={panelShown} onClick={togglePanel} title="Abre e fecha a tabela do campeonato (tecla T).">
+        <button type="button" className="panel-toggle" aria-expanded={panelShown} onClick={togglePanel} title="Abre e fecha o painel com a tabela do campeonato e as cotações dos jogos (tecla T).">
           {panelShown ? 'Fechar tabela' : 'Tabela'}
         </button>
       </header>
@@ -315,7 +315,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         </div>
 
         {panelShown && (
-          <SidePanel copy={copy} panel={panel} onPanel={changePanel} onClub={setClubWindow} />
+          <SidePanel copy={copy} panel={panel} onPanel={changePanel} onClub={setClubWindow} now={now} />
         )}
       </main>
 

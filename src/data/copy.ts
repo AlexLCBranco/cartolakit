@@ -3,6 +3,7 @@
 // The browser only ever reads that file. Field meanings: DATA.md.
 
 import type { ClubGames } from './club-games';
+import type { Odds } from './odds';
 
 export const COPY_PATH = '/data/cartola.json';
 
@@ -13,7 +14,11 @@ export const STALE_AFTER_MS = 7 * 60 * 60 * 1000;
 export const FIXTURE_COPIED_AT = new Date('2026-12-09T12:00:00Z');
 
 /** `name`: Cartola's own (in 2026 it is the 3-letter code too, "FLA": its club data has no full name). */
-export interface Club { id: number; name: string; abbr: string; crest: string }
+export interface Club {
+  id: number; name: string; abbr: string; crest: string;
+  /** Cartola's slug ("atletico-mg") and nickname ("Galo"): CT-28 matches the odds' club names with them. */
+  slug?: string; nickname?: string;
+}
 export interface Game {
   id: number;
   home: number;
@@ -85,6 +90,8 @@ export interface Copy {
   finishedRounds?: number[];
   /** CT-17: every club's games in every competition, from ESPN (null or missing when ESPN could not be read). */
   clubGames?: ClubGames | null;
+  /** CT-28: the odds of the round's games, from The Odds API (null or missing when it was never read). */
+  odds?: Odds | null;
 }
 
 // Cartola's raw answers, only the fields we read.
@@ -96,7 +103,7 @@ interface RawStatus {
   fechamento?: { timestamp?: number };
   esquema_default_id?: number;
 }
-interface RawClub { id: number; nome: string; abreviacao: string; nome_fantasia?: string; escudos?: Record<string, string> }
+interface RawClub { id: number; nome: string; abreviacao: string; nome_fantasia?: string; slug?: string; apelido?: string; escudos?: Record<string, string> }
 export interface RawGame {
   partida_id: number;
   clube_casa_id: number;
@@ -212,7 +219,7 @@ export function makeCopy(raw: RawCartola, copiedAt: Date): Copy {
   const clubs: Record<string, Club> = {};
   for (const c of Object.values(raw.clubs)) {
     if (!playing.has(c.id)) continue;
-    clubs[c.id] = { id: c.id, name: c.nome_fantasia || c.nome, abbr: c.abreviacao, crest: c.escudos?.['60x60'] ?? '' };
+    clubs[c.id] = { id: c.id, name: c.nome_fantasia || c.nome, abbr: c.abreviacao, crest: c.escudos?.['60x60'] ?? '', slug: c.slug ?? '', nickname: c.apelido ?? '' };
   }
   const close = raw.status.fechamento?.timestamp;
   const coach = Object.entries(raw.market.posicoes).find(([, p]) => p.abreviacao === 'tec')?.[0];

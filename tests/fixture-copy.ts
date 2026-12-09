@@ -1,6 +1,7 @@
 // Our copy of Cartola's data, built from the saved 2026 files (never live data).
 import { readFileSync } from 'node:fs';
 import { FIXTURE_COPIED_AT, makeCopy, recentRounds } from '../src/data/copy';
+import { matchOdds, type RawOddsEvent } from '../src/data/odds';
 
 const read = (f: string) => JSON.parse(readFileSync(`fixtures/2026/${f}`, 'utf8'));
 export const fixtureCopy = (round = 38) => {
@@ -17,3 +18,10 @@ export const storedBoard = () => {
 };
 /** Seeds the board through its pre-CT-18 keys: the next render moves them into the round's board. */
 export const forgetRounds = () => localStorage.removeItem('ct:rounds:v1');
+
+/** CT-28: the copy with the odds of fixtures/2026/odds/odds.json, as `npm run snapshot:fixtures` builds it. */
+export const fixtureCopyWithOdds = (round = 38) => {
+  const copy = fixtureCopy(round);
+  const { byGame } = matchOdds(read('odds/odds.json') as RawOddsEvent[], copy.games, copy.clubs);
+  return { ...copy, odds: { copiedAt: FIXTURE_COPIED_AT.toISOString(), byGame, remaining: null } };
+};

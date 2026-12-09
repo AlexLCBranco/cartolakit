@@ -162,3 +162,25 @@ Checked on 2026-12-09, no key. Saved, cut down to the fields we read, under `fix
 - `/all/teams/<id>/schedule?fixture=true`: the games to come (Flamengo: 6 games from 2027-01-13).
 - Our timer asks these every 6 hours (2 per club, 3 in early January when the year has fewer than 5 games), not on
   every 3-hour run. Postponed and cancelled games are left out (ESPN lists the new date as a new game).
+
+## The Odds API (CT-28)
+
+Read on 2026-12-09 on the-odds-api.com (v4 guide, home page, terms of 31 August 2026). No key yet, so no real answer
+was saved.
+- Owner's answer (2026-12-09): use the free plan. Its terms list as allowed "Displaying our data in a UI, website, or
+  mobile app, including for commercial use" and storing it indefinitely; not allowed: reselling it as a data feed.
+  Attribution is not required.
+- Free plan: 500 credits a month. The pages do not say what happens when they run out.
+- Cost: `/v4/sports/{sport}/odds` costs markets × regions credits; we ask `markets=h2h` and one region = **1 credit**.
+  A call that returns no games costs nothing. `/v4/sports` and `/v4/sports/{sport}/events` cost nothing.
+- Brazil's Série A is `soccer_brazil_campeonato`. Which regions list it is not said: we ask `eu`. If the timer's log
+  says "0 games" while the market is open, try `uk` (`ODDS_REGION` in `src/data/odds.ts`; still 1 credit).
+- The key goes in the `x-api-key` header, never in the address. Each answer says the credits left
+  (`x-requests-remaining`) and the call's cost (`x-requests-last`); the timer logs both and stops asking below 50 left.
+- Our timer asks on its 9:17 and 21:17 UTC runs only, never twice within 6 hours: at most 2 calls a day, 62 credits in
+  a 31-day month.
+- Matching: the answer names clubs in its own words ("Atletico Mineiro"), not Cartola's ids. A game is matched by
+  kickoff (within 3 hours) and by both club names against Cartola's slug, short name and nickname. A game with no clear
+  match gets no odds ("sem cotação ainda"), and the timer logs its names.
+- `fixtures/2026/odds/odds.json` is **made by hand** in the guide's shape for round 38 (club names, prices and
+  bookmakers are not real), because there was no key. Replace it with a real saved answer once the key exists.

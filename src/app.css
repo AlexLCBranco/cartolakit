@@ -503,3 +503,14 @@ button.rl-button--on { border-color: #b48cf2; color: #170d26; background: #b48cf
 .watch-card__actions button.rl-button { font-size: 0.58rem; padding: 0 0.2rem; }
 .bench__offer { margin: 0.3rem 0 0; font-size: 0.74rem; color: #d9c6fb; }
 .bench__offer button { font-size: 0.7rem; padding: 0 0.35rem; margin-left: 0.2rem; }
+
+/* CT-28: the odds tab. */
+.odds__table { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.odds__table caption { text-align: left; color: var(--muted); font-size: 0.75rem; padding-bottom: 0.3rem; }
+.odds__table th, .odds__table td { text-align: right; padding: 0.15rem 0.3rem; border-bottom: 1px solid var(--surface-2); }
+.odds__table thead th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
+.odds__table th:first-child { text-align: left; }
+.odds__table td.muted { text-align: center; }
+.odds__key { color: var(--muted); font-size: 0.75rem; margin-top: 0.5rem; }
+.odds__key p { margin: 0.2rem 0; }
+.coach__odds { margin: 0.15rem 0; font-size: 0.75rem; }

@@ -1,26 +1,30 @@
 // CT-14: the side panel. It slides in over the board, or is pinned beside everything on a wide screen. It has tabs;
-// the first is the league table. The odds tab comes with CT-28: until then there is one tab, never an empty one.
+// the first is the league table, the second the odds of the round's games (CT-28).
 import type { Copy } from './data/copy';
+import { OddsTab } from './OddsTab';
 import { useClubLit } from './highlight';
 import { leagueTable, type Row } from './table';
 
 export const PANEL_KEY = 'panel:v1';
-export type PanelTab = 'tabela';
+export type PanelTab = 'tabela' | 'odds';
 export interface Panel { open: boolean; pinned: boolean; tab: PanelTab }
 export const CLOSED_PANEL: Panel = { open: false, pinned: false, tab: 'tabela' };
 /** One key opens and closes the panel (not while typing). */
 export const PANEL_KEY_LETTER = 't';
 
-const TABS: { id: PanelTab; label: string }[] = [{ id: 'tabela', label: 'Tabela' }];
+const TABS: { id: PanelTab; label: string; title: string }[] = [
+  { id: 'tabela', label: 'Tabela', title: 'A tabela do campeonato.' },
+  { id: 'odds', label: 'Cotações', title: 'Quem as casas de aposta acham que ganha cada jogo da rodada.' },
+];
 
-export function SidePanel({ copy, panel, onPanel, onClub }: { copy: Copy; panel: Panel; onPanel: (p: Panel) => void; onClub: (club: number) => void }) {
+export function SidePanel({ copy, panel, onPanel, onClub, now }: { copy: Copy; panel: Panel; onPanel: (p: Panel) => void; onClub: (club: number) => void; now: number }) {
   const tab = TABS.some((t) => t.id === panel.tab) ? panel.tab : 'tabela';
   return (
-    <aside className="side-panel" aria-label="Tabela do campeonato">
+    <aside className="side-panel" aria-label="Painel lateral">
       <div className="side-panel__bar">
         <div role="tablist" aria-label="Painel" className="tabs">
           {TABS.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => onPanel({ ...panel, tab: t.id })}>
+            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} title={t.title} onClick={() => onPanel({ ...panel, tab: t.id })}>
               {t.label}
             </button>
           ))}
@@ -30,9 +34,15 @@ export function SidePanel({ copy, panel, onPanel, onClub }: { copy: Copy; panel:
         </button>
         <button type="button" onClick={() => onPanel({ ...panel, open: false, pinned: false })} title="Fecha o painel (tecla T).">Fechar</button>
       </div>
-      <div role="tabpanel" aria-label="Tabela">
-        <LeagueTable copy={copy} onClub={onClub} />
-      </div>
+      {tab === 'tabela' ? (
+        <div role="tabpanel" aria-label="Tabela">
+          <LeagueTable copy={copy} onClub={onClub} />
+        </div>
+      ) : (
+        <div role="tabpanel" aria-label="Cotações">
+          <OddsTab copy={copy} now={now} />
+        </div>
+      )}
     </aside>
   );
 }

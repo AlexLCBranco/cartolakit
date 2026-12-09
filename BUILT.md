@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-28 — Odds tab: who is expected to win each game (v0.22.0)
+  The side panel has a second tab, "Cotações", with home win, draw and away win for the round's ten games, and the coach card shows his club's win number; they appear once the odds key is in place.
 - CT-12 — Luxury reserve ranking (v0.21.0)
   "RL" on any player card adds him to a seventh list, "Reserva de luxo", which mixes positions; each card says whether your team lets him be the luxury reserve, whom he could replace and which reserve he would push off the bench, and the bench offers the first one that fits.
 - CT-11 — The bench, with the price rule checked for you (v0.20.0)

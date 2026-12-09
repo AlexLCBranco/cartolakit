@@ -71,17 +71,6 @@ From the owner, 2026-12-09: "5th tab was screenshots of teams that i thot were r
 - If CT-1 found lineups are not public: do not build; add a `Blocked:` line saying so.
 - Tests: a followed team's saved lineup shows in the archive from the fixtures.
 
-### CT-28 — Odds tab: who is expected to win each game
-**In short:** A second tab in the side panel shows the win / draw / win odds of the round's ten games, and nothing else.
-**Batch:** H
-Blocked: may a free odds source be shown on a public site? Claude chat proposes The Odds API's free plan (500 requests a month and Brazil's Série A, from memory, unchecked): the owner would need a free key, and its terms must allow public display on a site that will earn money one day (PROJECT.md, "Money"). Or wait for the paid odds API the owner plans for his other apps?
-
-From the owner, 2026-12-09: "u mean that pulling the ml odds inst gonna be free"; "an odds tab with just the mls".
-- Ten games, each with home, draw, away, in decimal. No totals, no handicaps, no bookmaker comparison.
-- Fetched by our server a few times a day (about 100 to 200 requests a month), never from the browser.
-- The coach card (CT-13) shows his club's win odds from the same copy.
-- Tests: the tab shows ten games from a saved response; the fetch count per day is capped.
-
 ### CT-29 — Minimum to valorize on every card
 **In short:** Every player card shows how many points he needs for his price to go up.
 **Batch:** H

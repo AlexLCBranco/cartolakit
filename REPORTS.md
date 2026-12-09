@@ -2,6 +2,17 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch H: CT-28
+
+- Your answer is recorded (DATA.md, "The Odds API"): The Odds API's free plan. Its terms allow showing and storing the odds on a site that earns money.
+- Cost, from their v4 guide: one call for the win / draw / win odds in one region costs 1 credit, and a call that finds no games costs nothing.
+- Refresh: the timer asks twice a day, at 06:17 and 18:17 Brasília time, and never on a push or a manual run. That is at most 62 of the 500 credits in a 31-day month. It stops asking if fewer than 50 credits are left.
+- Built CT-28 (v0.22.0): the side panel has a second tab, "Cotações", with the ten games and three numbers each (home win, draw, away win). The coach card shows his club's win number. "Odds" is on the repo's list of English words the site must not show, so the tab says "Cotações".
+- The key goes in a GitHub secret named ODDS_API_KEY (SETUP.md, "The Odds API"). Until it is there, the tab says there are no odds yet.
+- Not checked: no real answer has been seen yet. The test file is made by hand in the guide's shape. The guide does not say which region lists Brazil's games, so we ask "eu". After the first real run, look at the timer's log for "matched to this round".
+- To test by hand: how the tab reads (only you can judge that). There is no live site yet (no Cloudflare keys), so there was no live check.
+- Batches still waiting, all blocked: G (CT-22: the Supabase keys), H (CT-26, CT-27, CT-29, CT-30), I (CT-31).
+
 ## 2026-12-09 — Batch D: CT-11, CT-12
 
 - Your bench price rule is in RULES.md and rules/cartola-rules.json: a reserve may not cost more than the cheapest starter of his position, and the same price is allowed. The other open questions stay "not found" until the 2027 rules come out.
