@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch C: CT-6, CT-7, CT-8, CT-9
+
+- Built CT-6 (v0.4.0): six rankings of big cards you drag to reorder (numbers follow), a line under the starters with the next card marked "Próximo a entrar", and "Começar com 10 sugeridos" (top 10 averages among "Provável").
+- The line uses Cartola's own default formation, 4-4-2 (`esquema_default_id` in its data), until the team's formation switch (CT-10) exists. CT-6's "next out who can't sit on the bench" label is not shown: the rules file has no bench price rule yet (`priceRule: null`); it comes with CT-11.
+- Built CT-7 (v0.5.0): notables as one short line each (name, club, price, opponent); pointing at one opens his numbers. About 26 fit at 1920×911 while a ranking is short; with 10 big ranked cards above, about 12 fit and the rest scroll.
+- Built CT-8 (v0.6.0): Alta / Média / Arriscado / none, a stripe plus a word; one click on the tag or C on the card. It follows the player between lists; the team side waits for CT-10.
+- Built CT-9 (v0.7.0, fix v0.7.1): ✎ slides a card's note open under it; "Mostrar todas" / "Esconder todas"; Antes / Ao vivo / Depois follows the round by itself (Depois = every game that counts has its score) unless you pick one; a private notepad on the right.
+- Ideas added: none. To test by hand: how dragging and the notes feel (only you can judge feel).
+- Batches still waiting: D (CT-11 blocked), E, F, G, H. Still no live site: the Cloudflare steps in `SETUP.md`.
+
 ## 2026-12-09 — Batch B: CT-5
 
 - Built CT-5 (v0.3.0): "Todos os jogadores", a list of all 783 players with name, club, position, price, average, games, last score, this round's game (home or away, opponent and his place) and status. Filters: name (as you type, accents ignored), position, club, price from / to, status; sort by average, price or last score, either way.
