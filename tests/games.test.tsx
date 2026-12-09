@@ -56,7 +56,7 @@ describe('the strip on the board', () => {
     const fla = games.find((g) => g.textContent?.startsWith('FLA'))!;
     expect(fla.textContent).toContain('FLA1º×20ºCHA');
     expect(fla.textContent).toContain('qua. 02/12 · 21:30');
-    expect(fla.getAttribute('title')).toBe('FLA (1º) × CHA (20º), no Maracanã') // Cartola's club data has no full name;
+    expect(fla.getAttribute('title')).toBe('FLA (1º) × CHA (20º), no Maracanã. Clique para ver só os jogadores destes dois times.') // Cartola's club data has no full name;
   });
 
   it('marks exactly the games that kick off up to 1 hour after the close (round 38: all ten at 21:30, close 21:29)', () => {

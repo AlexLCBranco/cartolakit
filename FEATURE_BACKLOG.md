@@ -9,18 +9,6 @@ Launch line: the Brasileirão starts on 2027-01-27. Batches A to G should be liv
 
 ## Ready
 
-### CT-5 — Player browser with a star
-**In short:** A fast list of every player where one click on a star sends him to your notable players and another sends him straight into a ranking.
-**Batch:** B
-**Unblocked (2026-12-09):** cartolakit CT-4 shipped (v0.2.0)
-
-From the owner, 2026-12-09: "notable players power rankings that i guess the user would select by favoriting players while scrolling through them in a cartola similar player selecting interface or something better that u could come up with".
-- Opens from any ranking or the watchlist and stays open: starring ten players in a row never closes it.
-- Each row: name, club, position, price, average, games, last score, next opponent with home or away and the opponent's league position, status.
-- Filters: position, club, price range, status. Sort by price, average or last score. Typing a name filters at once. Clicking a game on the strip (CT-4) shows only those two clubs.
-- Star = add to the watchlist (CT-7). A second button = add to that position's ranking (CT-6). Players already on a list are marked, so nobody is added twice.
-- Tests: star then unstar; the filters together; a player already ranked shows as ranked.
-
 ### CT-6 — Power rankings: six lists you drag
 **In short:** Six lists side by side, one per position plus the coach, where you drag players up and down to rank them, with a line showing who starts and who is next out.
 **Batch:** C

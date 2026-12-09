@@ -1,10 +1,13 @@
-// The round's games, always on screen (CT-4): one compact chip per game, home on the left.
+// The round's games, always on screen (CT-4): one compact chip per game, home on the left. Clicking a game shows only
+// its two clubs in the player browser (CT-5).
 import type { Copy, Game } from './data/copy';
 import { countdownText, kickoffText, lineupBeforeClose } from './games';
 
 const pos = (n: number | null) => (n === null ? '' : `${n}º`);
 
-export function GamesStrip({ copy, now, onPoint }: { copy: Copy; now: number; onPoint: (clubs: number[]) => void }) {
+type Clubs = (clubs: number[]) => void;
+
+export function GamesStrip({ copy, now, onPoint, onPick }: { copy: Copy; now: number; onPoint: Clubs; onPick: Clubs }) {
   return (
     <section className="games-strip" aria-label="Jogos da rodada">
       <div className="games-strip__head">
@@ -13,30 +16,39 @@ export function GamesStrip({ copy, now, onPoint }: { copy: Copy; now: number; on
       </div>
       <ul className="games">
         {copy.games.map((g) => (
-          <GameChip key={g.id} game={g} copy={copy} onPoint={onPoint} />
+          <GameChip key={g.id} game={g} copy={copy} onPoint={onPoint} onPick={onPick} />
         ))}
       </ul>
     </section>
   );
 }
 
-function GameChip({ game, copy, onPoint }: { game: Game; copy: Copy; onPoint: (clubs: number[]) => void }) {
+function GameChip({ game, copy, onPoint, onPick }: { game: Game; copy: Copy; onPoint: Clubs; onPick: Clubs }) {
   const home = copy.clubs[game.home];
   const away = copy.clubs[game.away];
   const early = game.valid && lineupBeforeClose(game, copy.marketClose);
   const point = () => onPoint([game.home, game.away]);
   const leave = () => onPoint([]);
+  const pick = () => onPick([game.home, game.away]);
   const name = (c: typeof home, n: number | null) => `${c?.name ?? '?'}${n === null ? '' : ` (${n}º)`}`;
   return (
     <li
       className={`game${game.valid ? '' : ' game--void'}`}
       data-testid="game"
       tabIndex={0}
-      title={`${name(home, game.homePos)} × ${name(away, game.awayPos)}${game.stadium ? `, no ${game.stadium}` : ''}`}
+      title={`${name(home, game.homePos)} × ${name(away, game.awayPos)}${game.stadium ? `, no ${game.stadium}` : ''}. Clique para ver só os jogadores destes dois times.`}
+      role="button"
       onMouseEnter={point}
       onMouseLeave={leave}
       onFocus={point}
       onBlur={leave}
+      onClick={pick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pick();
+        }
+      }}
     >
       <div className="game__teams">
         <span className="game__club">{home?.abbr ?? '?'}</span>

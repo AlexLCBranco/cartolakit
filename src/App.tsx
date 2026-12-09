@@ -4,6 +4,7 @@
 // Every word on screen is Brazilian Portuguese (CLAUDE.md); tests/no-english.test.tsx checks it.
 
 import { useCallback, useEffect, useState } from 'react';
+import type { Player } from './data/copy';
 import { COPY_PATH, isStale, type Copy } from './data/copy';
 import { whenText } from './format';
 import { load, save } from './storage';
@@ -11,6 +12,9 @@ import { SiteVersion } from './SiteVersion';
 import { BUILD_INFO } from './build-info';
 import { GamesStrip } from './GamesStrip';
 import { LitClubsContext } from './highlight';
+import { EMPTY_LISTS, LISTS_KEY, toggleRanked, toggleWatch, type Lists } from './lists';
+import { NO_FILTERS, type Filters } from './players';
+import { PlayerBrowser } from './PlayerBrowser';
 
 type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; copy: Copy };
 
@@ -75,11 +79,25 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
   const panelShown = panel.open || panel.pinned;
   const [lit, setLit] = useState<ReadonlySet<number>>(() => new Set());
 
+  // CT-5: the player browser and the lists it fills.
+  const [lists, setLists] = useState<Lists>(() => load(LISTS_KEY, EMPTY_LISTS));
+  const change = useCallback((f: (l: Lists) => Lists) => setLists((l) => {
+    const next = f(l);
+    save(LISTS_KEY, next);
+    return next;
+  }), []);
+  const onStar = useCallback((p: Player) => change((l) => toggleWatch(l, p)), [change]);
+  const onRank = useCallback((p: Player) => change((l) => toggleRanked(l, p)), [change]);
+  const [browser, setBrowser] = useState<Filters | null>(null);
+  const openBrowser = (patch: Partial<Filters>) => setBrowser((f) => ({ ...(f ?? NO_FILTERS), ...patch }));
+  const byId = new Map(copy.players.map((p) => [p.id, p]));
+  const names = (ids: number[] | undefined) => (ids ?? []).map((id) => byId.get(id)).filter((p): p is Player => p !== undefined);
+
   return (
     <LitClubsContext.Provider value={lit}>
     <div className={`board${panel.pinned ? ' board--pinned' : ''}`} data-lit-clubs={[...lit].join(' ')}>
       <header className="top">
-        <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} />
+        <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} />
         <button type="button" className="panel-toggle" aria-expanded={panelShown} onClick={() => changePanel({ ...panel, open: !panelShown, pinned: panelShown ? false : panel.pinned })}>
           {panelShown ? 'Fechar tabela' : 'Tabela'}
         </button>
@@ -102,14 +120,42 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
 
       <main className="main">
         <section className="rankings" aria-label="Suas listas">
-          <h2>Suas listas</h2>
+          <div className="rankings__bar">
+            <h2>Suas listas</h2>
+            {!browser && <button type="button" onClick={() => openBrowser({})}>Ver todos os jogadores</button>}
+          </div>
+          {browser && (
+            <PlayerBrowser copy={copy} lists={lists} filters={browser} onFilters={setBrowser} onStar={onStar} onRank={onRank} onClose={() => setBrowser(null)} />
+          )}
           <div className="ranking-columns">
-            {positions.map(([id, p]) => (
-              <section key={id} className="ranking-column" aria-label={p.name}>
-                <h3>{p.name}</h3>
-                <p className="placeholder">Lista vazia por enquanto.</p>
-              </section>
-            ))}
+            {positions.map(([id, p]) => {
+              const ranked = names(lists.ranked[id]);
+              const watch = names(lists.watch[id]);
+              return (
+                <section key={id} className="ranking-column" aria-label={p.name}>
+                  <div className="ranking-column__head">
+                    <h3>{p.name}</h3>
+                    <button type="button" className="add" title={`Abrir todos os jogadores, mostrando só: ${p.name}`} onClick={() => openBrowser({ position: Number(id), clubs: [] })}>
+                      + Jogadores
+                    </button>
+                  </div>
+                  {ranked.length === 0 && watch.length === 0 && <p className="placeholder">Lista vazia por enquanto.</p>}
+                  {ranked.length > 0 && (
+                    <ol className="mini-list" data-testid="ranked-list">
+                      {ranked.map((pl) => <li key={pl.id}>{pl.name}</li>)}
+                    </ol>
+                  )}
+                  {watch.length > 0 && (
+                    <>
+                      <h4 title="Jogadores que você marcou com a estrela, para ficar de olho">Notáveis</h4>
+                      <ul className="mini-list" data-testid="watch-list">
+                        {watch.map((pl) => <li key={pl.id}>★ {pl.name}</li>)}
+                      </ul>
+                    </>
+                  )}
+                </section>
+              );
+            })}
           </div>
         </section>
 

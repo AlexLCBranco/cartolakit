@@ -2,6 +2,16 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch B: CT-5
+
+- Built CT-5 (v0.3.0): "Todos os jogadores", a list of all 783 players with name, club, position, price, average, games, last score, this round's game (home or away, opponent and his place) and status. Filters: name (as you type, accents ignored), position, club, price from / to, status; sort by average, price or last score, either way.
+- Opens from "Ver todos os jogadores", from "+ Jogadores" on any of the six lists (already showing that position), or by clicking a game on the strip (only those two clubs). It stays open while you star or add players.
+- Star = notables of his position; "Pôr na lista" = his position's list. A player is on one of the two at most: adding a notable to the list moves him there, and a listed player's star is greyed out. Both buttons undo with a second click.
+- Until CT-6 and CT-7 build the real cards, the six lists show the chosen players as plain names (list first, then "Notáveis"). The watchlist has no screen of its own yet, so the browser opens from the lists only.
+- Saved in your browser until sign-in (CT-22).
+- Ideas added: none. Nothing to test by hand.
+- Batches still waiting: C, D, E, F, G, H.
+
 ## 2026-12-09 — Batch B: CT-4
 
 - Built CT-4 (v0.2.0): the strip of the round's ten games (home on the left, day and time in Brasília, each club's place in the table), the "Escalação antes do fechamento" mark on games that start up to 1 hour after the close (your answer), "Não conta na rodada" on games that do not count, and a countdown to the close.

@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-5 — Player browser with a star (v0.3.0)
+  "Ver todos os jogadores" (or "+ Jogadores" on a list, or a click on a game) opens every player with his numbers and game; the star puts him in that position's notables, "Pôr na lista" in its list, and it stays open while you add.
 - CT-4 — The round's games, always on screen (v0.2.0)
   A strip on top shows the round's ten games with day, time and each club's place, marks the games that start up to 1 hour after the market closes, labels the games that do not count, and counts down to the close.
 - CT-3 — The site's skeleton: Portuguese, one screen, a timed copy of Cartola's data (v0.1.0)
