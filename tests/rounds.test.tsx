@@ -146,6 +146,7 @@ describe('the board on screen', () => {
     expect(screen.getAllByTestId('round-link').map((a) => a.textContent)).toEqual(['Rodada 37 de 2026']);
     const round = screen.getByTestId('archived-round');
     expect(within(round).getByRole('heading', { level: 2 }).textContent).toBe('Rodada 37 de 2026');
+    fireEvent.click(within(round).getByRole('tab', { name: 'Suas listas' }));
     expect(within(round).getAllByTestId('frozen-row').map((x) => x.dataset.player)).toEqual(zags.map((p) => String(p.id)));
     expect(within(round).getByTestId('pre-note').textContent).toContain('joga em casa');
     expect(englishWords(document.body.textContent ?? '')).toEqual([]);

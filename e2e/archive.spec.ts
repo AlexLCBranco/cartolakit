@@ -34,6 +34,8 @@ test('a past round opens from the board, read-only, as it was at the close', asy
   await expect(page).toHaveURL(/#rodadas$/);
   const round = page.getByTestId('archived-round');
   await expect(round.getByRole('heading', { level: 2 })).toHaveText('Rodada 5 de 2026');
+  await expect(round.getByRole('tab', { name: 'Resultado' })).toHaveAttribute('aria-selected', 'true');
+  await round.getByRole('tab', { name: 'Suas listas' }).click();
   await expect(round.getByTestId('frozen-row')).toHaveCount(3);
   await expect(round.getByTestId('frozen-row').first()).toContainText('Canobbio');
   await page.getByTestId('back-to-board').click();

@@ -2,6 +2,17 @@
 
 Newest first. One report per backlog run (CLAUDE.md, "Feature backlog, built list and ideas").
 
+## 2026-12-09 — Batch F: CT-18, CT-19, CT-20, CT-21
+
+- Built CT-18 (v0.15.0): every board belongs to a round. At the market's close it freezes: lists, notables, trust, team and Antes notes can't change (Ao vivo and Depois notes still can). The next round starts as a copy with empty notes. "Rodadas passadas" opens each closed round. In the off-season you plan round 1 of the next season.
+- Built CT-21 (v0.16.0): a past round's "Jogos" tab shows its 10 games with final scores, kept in your browser so it works offline. Our timer now writes one small file per finished round (games plus every player's score); older ones are kept from the live site, so Cartola is asked about once per round.
+- Built CT-19 (v0.17.0): "Resultado" shows your team on a pitch with each player's score, the captain × 1,5, the total, and a box for your summary. Left out: bench swaps and the luxury reserve line, since there is no bench yet (CT-11). Sharing waits for CT-23.
+- Found by the CT-19 test: in the saved 2026 team, Cartola's team page gives the coach 9,15 but its round scores give 9,90 (the rule's formula also gives 9,90). So our total for that team is 108,10, not Cartola's 107,35. Noted in DATA.md; recheck with a 2027 team.
+- Built CT-20 (v0.18.0): "Suas listas" shows each player's real score, marks a notable who beat someone on your list, and averages each trust level. Any Depois note can be flagged "Foi um erro?"; "Suas lições" lists them, and the latest 3 show beside the notepad.
+- Test fix: CT-18's archive tests now open "Suas listas", since "Resultado" became the first tab.
+- To test by hand: how the past-round pages read and feel (only you can judge that). Still no live site (SETUP.md).
+- Batches still waiting: D (CT-11, CT-12 blocked), G, H.
+
 ## 2026-12-09 — Batch E: CT-17
 
 - Built CT-17 (v0.14.0): click a club's name on a game or in the table. A window shows its last 5 and next 3 games in every competition, and two numbers: days of rest before this round's game and days until the next game. Each game shows them small too: "FLA 3d → 42d · CHA 8d → –".
