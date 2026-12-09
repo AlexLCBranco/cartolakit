@@ -4,7 +4,7 @@
 // Every word on screen is Brazilian Portuguese (CLAUDE.md); tests/no-english.test.tsx checks it.
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Player } from './data/copy';
+import type { Game, Player } from './data/copy';
 import { COPY_PATH, isStale, type Copy } from './data/copy';
 import { whenText } from './format';
 import { load, save } from './storage';
@@ -19,10 +19,12 @@ import { Rankings } from './Rankings';
 import { createNotesStore, NOTEPAD_KEY, NOTES_KEY, NotesContext, PICKED_SLOT_KEY, roundPhase, slotOnShow, type NotesView, type PickedSlot } from './notes';
 import { Notepad, NotesSwitch } from './NoteBox';
 import { cycleTrust, TRUST_KEY, TrustContext, type TrustMap } from './trust';
-import { formationById } from './ranking-rules';
+import { formationById, startersIn } from './ranking-rules';
 import { Pitch, TeamContext } from './Pitch';
 import { CLOSED_PANEL, PANEL_KEY, PANEL_KEY_LETTER, SidePanel, type Panel } from './SidePanel';
-import { addPlayer, changeFormation, newTeam, removeFromTeam, setCaptain, TEAM_KEY, type Team } from './team';
+import { addPlayer, changeFormation, newTeam, removeFromTeam, setCaptain, swapPlayer, TEAM_KEY, type Team } from './team';
+import { clubsToCheck, isFlagged, startsFor, STARTS_KEY, swapFor, toggleStart, type Starts } from './starts';
+import { LineupCheck, StartsContext, type StartsView } from './Lineups';
 
 type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; copy: Copy };
 
@@ -172,15 +174,35 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
     setTeamMessage(r.left.length === 0 ? null : r.left.length === 1 ? `${names(r.left)} saiu do time: não cabe no ${name}.` : `Saíram do time porque não cabem no ${name}: ${names(r.left)}.`);
   };
   const formation = formationById(team.formation);
+  // CT-15: the user's ticks of who starts, for this round only.
+  const [starts, setStarts] = useState<Starts>(() => startsFor(load<Starts | null>(STARTS_KEY, null), copy));
+  const [lineupGame, setLineupGame] = useState<Game | null>(null);
+  const tick = (club: number, id: number) => setStarts((s) => {
+    const next = toggleStart(s, club, id);
+    save(STARTS_KEY, next);
+    return next;
+  });
+  const toCheck = useMemo(() => clubsToCheck(copy), [copy]);
+  const startsView: StartsView = {
+    flagged: (p) => isFlagged(starts, toCheck, p),
+    swap: (p) => {
+      if (!team.players.includes(p.id) || !isFlagged(starts, toCheck, p)) return null;
+      const abbr = copy.positions[p.position]?.abbr ?? '';
+      const id = swapFor(p, lists, startersIn(formation, abbr), team.players, (x) => { const q = byId.get(x); return q ? isFlagged(starts, toCheck, q) : false; });
+      return id === null ? null : byId.get(id) ?? null;
+    },
+    accept: (out, into) => { keepTeam(swapPlayer(team, out.id, into.id)); setTeamMessage(`${into.name} entrou no lugar de ${out.name}.`); },
+  };
 
   return (
     <LitClubsContext.Provider value={lit}>
     <TrustContext.Provider value={trustValue}>
     <NotesContext.Provider value={notesView}>
     <TeamContext.Provider value={teamValue}>
+    <StartsContext.Provider value={startsView}>
     <div className={`board${panel.pinned ? ' board--pinned' : ''}`} data-lit-clubs={[...lit].join(' ')}>
       <header className="top">
-        <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} />
+        <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} starts={starts} onLineups={setLineupGame} />
         <button type="button" className="panel-toggle" aria-expanded={panelShown} onClick={togglePanel} title="Abre e fecha a tabela do campeonato (tecla T).">
           {panelShown ? 'Fechar tabela' : 'Tabela'}
         </button>
@@ -232,11 +254,14 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         )}
       </main>
 
+      {lineupGame && <LineupCheck copy={copy} game={lineupGame} lists={lists} starts={starts} onTick={tick} onClose={() => setLineupGame(null)} />}
+
       <footer className="foot">
         <span>Site não oficial. Não é da Globo nem do Cartola.</span>
         <span>Dados do Cartola copiados em {whenText(copy.copiedAt)}.</span>
       </footer>
     </div>
+    </StartsContext.Provider>
     </TeamContext.Provider>
     </NotesContext.Provider>
     </TrustContext.Provider>

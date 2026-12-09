@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-15 — Who is confirmed to start (v0.12.0)
+  Every game on the strip has a button that opens both clubs' X profiles and, for the games whose lineup comes out before the close, your listed players of each club to tick; anyone not ticked gets "Não está na escalação" on his card and on the pitch, with "Trocar por …" offering the next out.
 - CT-14 — Side panel with the league table (v0.11.0)
   "Tabela" (or the T key) slides in the full Brasileirão table, computed from every result of the season, with each club's game of this round beside it; "Fixar" keeps it open beside everything.
 - Coach card: how his club's players scored in the last 5 rounds (v0.10.0)

@@ -2,12 +2,15 @@
 // its two clubs in the player browser (CT-5).
 import type { Copy, Game } from './data/copy';
 import { countdownText, kickoffText, lineupBeforeClose } from './games';
+import { clubChecked, type Starts } from './starts';
 
 const pos = (n: number | null) => (n === null ? '' : `${n}º`);
 
 type Clubs = (clubs: number[]) => void;
 
-export function GamesStrip({ copy, now, onPoint, onPick }: { copy: Copy; now: number; onPoint: Clubs; onPick: Clubs }) {
+interface StripProps { copy: Copy; now: number; onPoint: Clubs; onPick: Clubs; starts: Starts; onLineups: (g: Game) => void }
+
+export function GamesStrip({ copy, now, onPoint, onPick, starts, onLineups }: StripProps) {
   return (
     <section className="games-strip" aria-label="Jogos da rodada">
       <div className="games-strip__head">
@@ -16,20 +19,21 @@ export function GamesStrip({ copy, now, onPoint, onPick }: { copy: Copy; now: nu
       </div>
       <ul className="games">
         {copy.games.map((g) => (
-          <GameChip key={g.id} game={g} copy={copy} onPoint={onPoint} onPick={onPick} />
+          <GameChip key={g.id} game={g} copy={copy} onPoint={onPoint} onPick={onPick} starts={starts} onLineups={onLineups} />
         ))}
       </ul>
     </section>
   );
 }
 
-function GameChip({ game, copy, onPoint, onPick }: { game: Game; copy: Copy; onPoint: Clubs; onPick: Clubs }) {
+function GameChip({ game, copy, onPoint, onPick, starts, onLineups }: { game: Game; copy: Copy; onPoint: Clubs; onPick: Clubs; starts: Starts; onLineups: (g: Game) => void }) {
   const home = copy.clubs[game.home];
   const away = copy.clubs[game.away];
   const early = game.valid && lineupBeforeClose(game, copy.marketClose);
   const point = () => onPoint([game.home, game.away]);
   const leave = () => onPoint([]);
   const pick = () => onPick([game.home, game.away]);
+  const done = clubChecked(starts, game.home) && clubChecked(starts, game.away);
   const name = (c: typeof home, n: number | null) => `${c?.name ?? '?'}${n === null ? '' : ` (${n}º)`}`;
   return (
     <li
@@ -63,6 +67,16 @@ function GameChip({ game, copy, onPoint, onPick }: { game: Game; copy: Copy; onP
           Escalação antes do fechamento
         </div>
       )}
+      <button
+        type="button"
+        className={`game__lineups${early ? (done ? ' game__lineups--done' : ' game__lineups--ask') : ''}`}
+        data-testid="lineups-button"
+        title={early ? 'Marque quem vai começar jogando, com o link para a escalação de cada time no X.' : 'Os perfis dos dois times no X, onde eles mostram a escalação.'}
+        onClick={(e) => { e.stopPropagation(); onLineups(game); }}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        {early ? (done ? 'Escalação conferida ✓' : 'Conferir quem joga') : 'Escalações no X'}
+      </button>
       {!game.valid && (
         <div className="badge badge--void" title="Este jogo não vale pontos nesta rodada do Cartola.">
           Não conta na rodada

@@ -8,6 +8,7 @@ import { useClubLit } from './highlight';
 import { num2 } from './players';
 import { formationById, FORMATIONS } from './ranking-rules';
 import { TRUST_WORD, useTrust } from './trust';
+import { NotStartingFlag, useStarts } from './Lineups';
 import { CAPTAIN_MULTIPLIER, isCoach, money, parseBudget, placesFor, STARTING_BUDGET, type Team } from './team';
 
 /** What the lists need to know about the team: who is on it, and the click that adds or takes off. */
@@ -160,6 +161,8 @@ function FilledSlot({ p, copy, captain, onRemove, onCaptain }: { p: Player; copy
   const early = game !== undefined && game.valid && lineupBeforeClose(game, copy.marketClose);
   const coach = isCoach(copy.positions, p.position);
   const x = String(CAPTAIN_MULTIPLIER).replace('.', ',');
+  const starts = useStarts();
+  const swap = starts.swap(p);
   return (
     <div className={`slot${t.level ? ` trust--${t.level}` : ''}${captain ? ' slot--captain' : ''}${lit ? ' card--lit' : ''}`} data-testid="slot" data-player={p.id}>
       <button type="button" className="slot__player" title={`Clique para tirar ${p.name} do time.`} aria-label={`Tirar ${p.name} do time`} onClick={() => onRemove(p.id)}>
@@ -168,8 +171,14 @@ function FilledSlot({ p, copy, captain, onRemove, onCaptain }: { p: Player; copy
       </button>
       <span className="slot__tags">
         {t.level && <span className={`slot__trust trust-word--${t.level}`} title="Quanto você confia nele.">{TRUST_WORD[t.level]}</span>}
-        {early && <span className="slot__early" title="O jogo dele começa até 1 hora depois do mercado fechar. Você vê se ele joga antes de fechar o time." data-testid="slot-early">Escalação antes</span>}
+        <NotStartingFlag p={p} compact />
+        {early && !starts.flagged(p) && <span className="slot__early" title="O jogo dele começa até 1 hora depois do mercado fechar. Você vê se ele joga antes de fechar o time." data-testid="slot-early">Escalação antes</span>}
       </span>
+      {swap && (
+        <button type="button" className="slot__swap" data-testid="swap" title={`${swap.name} é o próximo da sua lista de ${copy.positions[p.position]?.name ?? ''}. Clique para ele entrar no lugar de ${p.name}.`} onClick={() => starts.accept(p, swap)}>
+          Trocar por {swap.name}
+        </button>
+      )}
       {!coach && (
         <button
           type="button"

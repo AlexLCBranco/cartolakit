@@ -23,3 +23,29 @@ test('ten games, all marked, the countdown ticking, and pointing lights a game\'
   await page.clock.runFor(2 * 60 * 60 * 1000);
   await expect(page.getByTestId('countdown')).toHaveText('O mercado já fechou.');
 });
+
+test('CT-15: a game opens the lineup check: X links in a new tab, a tick flags the rest of the club', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost:4191\/)/, (route) => route.abort());
+  await page.clock.setFixedTime(close - 60 * 60 * 1000);
+  await page.goto('/');
+  // Two players of the game on the lists, from the player browser.
+  await page.getByRole('button', { name: 'Ver todos os jogadores' }).click();
+  const browser = page.getByRole('region', { name: 'Todos os jogadores' });
+  await page.getByTestId('game').filter({ hasText: /^FLA/ }).click();
+  const rows = browser.getByTestId('player-row').filter({ has: page.locator('td', { hasText: /^FLA$/ }) });
+  for (const i of [0, 1]) await rows.nth(i).locator('button.rank').click();
+  const first = await rows.nth(0).getAttribute('data-player');
+  await browser.getByRole('button', { name: 'Fechar jogadores' }).click();
+
+  const fla = page.getByTestId('game').filter({ hasText: /^FLA/ });
+  await fla.getByTestId('lineups-button').click();
+  const box = page.getByRole('dialog');
+  await expect(box.getByTestId('x-link').first()).toHaveAttribute('target', '_blank');
+  await expect(box.getByTestId('x-link').first()).toHaveAttribute('href', 'https://x.com/Flamengo');
+  await expect(box.getByRole('checkbox')).toHaveCount(2);
+  await box.getByRole('checkbox').first().check();
+  await page.keyboard.press('Escape');
+  await expect(box).toHaveCount(0);
+  await expect(page.getByTestId('not-starting')).toHaveCount(1);
+  await expect(page.locator(`[data-player="${first}"] [data-testid="not-starting"]`)).toHaveCount(0);
+});

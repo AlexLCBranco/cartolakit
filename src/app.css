@@ -323,3 +323,23 @@ button.coach__rule-button { font-size: 0.68rem; padding: 0 0.35rem; line-height:
 .coach__rule p { margin: 0 0 0.2rem; }
 .coach__rule p:last-child { margin: 0; }
 .coach__recent { margin: 0; font-size: 0.72rem; color: var(--muted); flex-basis: 100%; }
+
+/* CT-15: who is confirmed to start */
+button.game__lineups { font-size: 0.64rem; padding: 0 0.3rem; line-height: 1.35; align-self: flex-start; color: var(--muted); }
+button.game__lineups--ask { color: #1a1205; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+button.game__lineups--done { color: #8be3b0; border-color: #3f8a58; background: #12281d; }
+.flag-out { font-size: 0.68rem; font-weight: 700; color: #ffb3b3; background: #4a1c1c; border-radius: 4px; padding: 0.02rem 0.3rem; white-space: nowrap; }
+.slot__tags .flag-out { font-size: inherit; padding: 0 0.2rem; }
+.watch-card .flag-out, .watch-card__status { grid-column: 1 / -1; justify-self: start; font-size: 0.62rem; }
+.watch-card__status { color: var(--warn-text); }
+button.slot__swap { font-size: 0.6rem; padding: 0 0.25rem; line-height: 1.3; margin-top: 0.1rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-color: var(--accent); }
+.lineups { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 1rem; width: min(46rem, 92vw); }
+.lineups::backdrop { background: rgba(0, 0, 0, 0.6); }
+.lineups__bar { display: flex; align-items: center; gap: 0.5rem; }
+.lineups__bar h2 { flex: 1; margin: 0; font-size: 1.05rem; }
+.lineups__help { color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+.lineups__clubs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.lineups__club a { color: var(--accent); font-size: 0.85rem; }
+.lineups__players { list-style: none; padding: 0; margin: 0.5rem 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.lineups__players label { display: flex; gap: 0.5rem; align-items: center; cursor: pointer; }
+.lineups__count { font-size: 0.8rem; color: var(--muted); margin: 0; }

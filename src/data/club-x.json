@@ -1,0 +1,24 @@
+{
+  "_about": "CT-15: each club's own profile on X, by Cartola's club id, where clubs post their lineups. Checked on 2026-12-09: 'wikidata' = the club's X username on Wikidata (property P2002); 'site' = the X link on the club's own website. A club with no address here gets no link. Recheck when the 2027 clubs are known.",
+  "clubs": {
+    "262": { "x": "Flamengo", "source": "wikidata" },
+    "264": { "x": "Corinthians", "source": "wikidata" },
+    "285": { "x": "SCInternacional", "source": "wikidata" },
+    "277": { "x": "SantosFC", "source": "wikidata" },
+    "263": { "x": "Botafogo", "source": "wikidata" },
+    "275": { "x": "Palmeiras", "source": "wikidata" },
+    "266": { "x": "FluminenseFC", "source": "wikidata" },
+    "283": { "x": "Cruzeiro", "source": "wikidata" },
+    "265": { "x": "ECBahia", "source": "wikidata" },
+    "294": { "x": "Coritiba", "source": "wikidata" },
+    "284": { "x": "Gremio", "source": "wikidata" },
+    "287": { "x": "ECVitoria", "source": "wikidata" },
+    "293": { "x": "AthleticoPR", "source": "wikidata (it also lists 'atleticopr', the club's old name)" },
+    "280": { "x": "RedBullBraga", "source": "wikidata" },
+    "315": { "x": "ChapecoenseReal", "source": "wikidata" },
+    "267": { "x": "VascodaGama", "source": "wikidata" },
+    "276": { "x": "SaoPauloFC", "source": "wikidata" },
+    "282": { "x": "Atletico", "source": "wikidata (it also lists 'atletico_en', the English account)" },
+    "364": { "x": "ClubeDoRemo", "source": "site: clubedoremo.com.br" }
+  }
+}

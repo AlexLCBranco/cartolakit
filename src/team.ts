@@ -86,3 +86,9 @@ export function parseBudget(text: string): number | null {
   if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
   return Number(t);
 }
+
+/** CT-15: puts `into` in `out`'s place on the pitch (same position). The armband does not move to the new player. */
+export function swapPlayer(team: Team, out: number, into: number): Team {
+  if (!team.players.includes(out) || team.players.includes(into)) return team;
+  return { ...team, players: team.players.map((id) => (id === out ? into : id)), captain: team.captain === out ? null : team.captain };
+}

@@ -19,7 +19,8 @@ import { nextGame, num2 } from './players';
 import { useInTeam } from './Pitch';
 import { CoachLine } from './Coach';
 import { isCoach } from './team';
-import { movePlayer, removePlayer, startersIn, startWithSuggested, suggested, type Formation, type ListKind } from './ranking-rules';
+import { NotStartingFlag } from './Lineups';
+import { probableStatus, movePlayer, removePlayer, startersIn, startWithSuggested, suggested, type Formation, type ListKind } from './ranking-rules';
 
 interface Props {
   copy: Copy;
@@ -296,6 +297,7 @@ const SortableCard = memo(function SortableCard({ p, copy, number, nextOut, onRe
       <div className="card__tags">
         <TrustTag level={t.level} onCycle={t.cycle} />
         <TeamButton name={p.name} inTeam={team.inTeam} onToggle={team.toggle} />
+        <NotStartingFlag p={p} />
         {nextOut && <span className="card__next" data-testid="next-out" title="O primeiro da lista que ficou fora do time: é quem entra se um titular sair.">Próximo a entrar</span>}
       </div>
       <PlayerNumbers p={p} copy={copy} />
@@ -360,6 +362,8 @@ const SortableWatch = memo(function SortableWatch({ p, copy, onPeek, onRemove }:
         <button type="button" className="card__remove" aria-label={`Tirar ${p.name} dos notáveis`} title="Tirar dos notáveis" onPointerDown={(e) => e.stopPropagation()} onClick={onRemove}>×</button>
       </span>
       {t.level && <TrustTag level={t.level} onCycle={t.cycle} compact />}
+      {p.status !== probableStatus(copy) && <span className="watch-card__status" data-testid="watch-status" title="A situação dele no Cartola.">{copy.statuses[p.status] ?? '?'}</span>}
+      <NotStartingFlag p={p} compact />
       {hasNote && <span className="watch-card__note"><NoteButton id={p.id} name={p.name} /></span>}
       <NoteArea id={p.id} name={p.name} />
     </li>

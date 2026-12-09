@@ -34,19 +34,6 @@ From the owner, 2026-12-09: "i had a rl power rankings to decide how to use that
 - Any position is allowed.
 - Tests: usable / not usable follows the team; the same card edited in one list changes in the other.
 
-### CT-15 — Who is confirmed to start
-**In short:** Each player shows whether he is expected to play, and in the last hour you can tick who really starts, club by club, with one click to the club's own lineup post.
-**Batch:** E
-
-From the owner, 2026-12-09: on his trust colours, "and if lineups were available"; asked where he got confirmed lineups: "twitter posts from actual teams".
-- Status from Cartola's data on every card: provável, dúvida, fora (the words Cartola uses).
-- Confirmed starters are ticked by hand: X's data is paid and clubs post lineups as images. If CT-1 (question 8) finds Cartola's data updates in the last hour, use it and keep the manual tick as a correction.
-- Tick by club: open a club from the strip, see the user's ranked and watchlisted players of that club, tick who starts in one pass. Anyone not ticked is flagged on the board and on the team.
-- Each game on the strip links to both clubs' X profiles (a list of the 20 addresses kept in the repo, checked by hand once).
-- The app asks for ticks only on games that kick off before the market closes (CT-4's mark).
-- A starter flagged as not playing points to the next out of his position (CT-6) as the swap; one click accepts.
-- Tests: tick by club; a not-ticked starter is flagged; the swap offer names the next out.
-
 ### CT-16 — Stadium and weather on each game
 **In short:** Opening a game on the strip shows where it is played and the forecast for kickoff.
 **Batch:** E
