@@ -2,6 +2,8 @@
 // answers, keeps only the fields the site uses, and publishes the result as one plain file, /data/cartola.json.
 // The browser only ever reads that file. Field meanings: DATA.md.
 
+import type { ClubGames } from './club-games';
+
 export const COPY_PATH = '/data/cartola.json';
 
 /** The timer runs every 3 hours (.github/workflows/deploy.yml). Two missed runs plus slack = the copy is old. */
@@ -81,6 +83,8 @@ export interface Copy {
   results?: Result[] | null;
   /** CT-14: the rounds whose every game had its score when copied: the timer does not ask Cartola for them again. */
   finishedRounds?: number[];
+  /** CT-17: every club's games in every competition, from ESPN (null or missing when ESPN could not be read). */
+  clubGames?: ClubGames | null;
 }
 
 // Cartola's raw answers, only the fields we read.

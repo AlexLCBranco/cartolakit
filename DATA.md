@@ -145,3 +145,16 @@ comes from reading each repo's files; a repo not named here was not checked.
 - **No sign-in service** in any of them (CT-22's question stays open for the owner).
 - Timed copies: all are GitHub Actions timers (footykit every 3 h to Blob; calendarkit daily, committing a JSON
   file that redeploys). None uses Vercel cron.
+
+## ESPN's club games (CT-17)
+
+Checked on 2026-12-09, no key. Saved, cut down to the fields we read, under `fixtures/2026/espn/` (41 requests).
+- `/bra.1/teams`: the 20 clubs with ESPN's id and 3-letter code. 18 codes match Cartola's; Bragantino (Cartola RBB,
+  ESPN BRA) and Remo (REM, REMO) do not. The fixed list is in `src/data/club-games.ts` (`ESPN_TEAM`); a club not in
+  it is matched by its code.
+- `/all/teams/<id>/schedule?season=<year>`: one club's games of that year in every competition, with scores.
+  **Ask the year by name**: the plain address jumps to next year as soon as the club has a game set for it (on
+  2026-12-09 it answered 0 games for Flamengo, whose 2027 Carioca games are already set).
+- `/all/teams/<id>/schedule?fixture=true`: the games to come (Flamengo: 6 games from 2027-01-13).
+- Our timer asks these every 6 hours (2 per club, 3 in early January when the year has fewer than 5 games), not on
+  every 3-hour run. Postponed and cancelled games are left out (ESPN lists the new date as a new game).

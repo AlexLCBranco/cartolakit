@@ -13,7 +13,7 @@ export const PANEL_KEY_LETTER = 't';
 
 const TABS: { id: PanelTab; label: string }[] = [{ id: 'tabela', label: 'Tabela' }];
 
-export function SidePanel({ copy, panel, onPanel }: { copy: Copy; panel: Panel; onPanel: (p: Panel) => void }) {
+export function SidePanel({ copy, panel, onPanel, onClub }: { copy: Copy; panel: Panel; onPanel: (p: Panel) => void; onClub: (club: number) => void }) {
   const tab = TABS.some((t) => t.id === panel.tab) ? panel.tab : 'tabela';
   return (
     <aside className="side-panel" aria-label="Tabela do campeonato">
@@ -31,13 +31,13 @@ export function SidePanel({ copy, panel, onPanel }: { copy: Copy; panel: Panel; 
         <button type="button" onClick={() => onPanel({ ...panel, open: false, pinned: false })} title="Fecha o painel (tecla T).">Fechar</button>
       </div>
       <div role="tabpanel" aria-label="Tabela">
-        <LeagueTable copy={copy} />
+        <LeagueTable copy={copy} onClub={onClub} />
       </div>
     </aside>
   );
 }
 
-function LeagueTable({ copy }: { copy: Copy }) {
+function LeagueTable({ copy, onClub }: { copy: Copy; onClub: (club: number) => void }) {
   const rows = leagueTable(copy);
   if (!rows) return <p className="placeholder" role="status">Ainda não temos os resultados da temporada. A tabela aparece quando o Cartola responder.</p>;
   return (
@@ -57,18 +57,18 @@ function LeagueTable({ copy }: { copy: Copy }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => <TableRow key={r.club} row={r} copy={copy} />)}
+          {rows.map((r) => <TableRow key={r.club} row={r} copy={copy} onClub={onClub} />)}
         </tbody>
       </table>
       <p className="league__key">
         Pts = pontos. J = jogos. V = vitórias. E = empates. D = derrotas. SG = saldo de gols (gols feitos menos gols sofridos).
-        Ao lado do clube: contra quem ele joga nesta rodada, em casa ou fora. Vitória vale 3 pontos e empate vale 1. Quem empata em pontos fica na ordem que o Cartola mostra.
+        Clique no nome de um clube para ver os jogos dele em todos os campeonatos. Ao lado do clube: contra quem ele joga nesta rodada, em casa ou fora. Vitória vale 3 pontos e empate vale 1. Quem empata em pontos fica na ordem que o Cartola mostra.
       </p>
     </>
   );
 }
 
-function TableRow({ row: r, copy }: { row: Row; copy: Copy }) {
+function TableRow({ row: r, copy, onClub }: { row: Row; copy: Copy; onClub: (club: number) => void }) {
   const lit = useClubLit(r.club);
   const club = copy.clubs[r.club];
   const opp = r.thisRound ? copy.clubs[r.thisRound.opponent] : undefined;
@@ -79,7 +79,7 @@ function TableRow({ row: r, copy }: { row: Row; copy: Copy }) {
     <tr className={lit ? 'league__row--lit' : undefined} data-testid="league-row" data-club={r.club}>
       <td>{r.place}</td>
       <td>
-        <span className="league__club">{club?.abbr ?? '?'}</span>
+        <button type="button" className="league__club" data-testid="club-button" title={`Ver os últimos e os próximos jogos do ${club?.abbr ?? '?'}, em todos os campeonatos.`} onClick={() => onClub(r.club)}>{club?.abbr ?? '?'}</button>
         <span className="league__game" title={game}>{r.thisRound ? `${opp?.abbr ?? '?'}, ${r.thisRound.home ? 'casa' : 'fora'}` : 'não joga'}</span>
       </td>
       <td className="league__pts">{r.points}</td>

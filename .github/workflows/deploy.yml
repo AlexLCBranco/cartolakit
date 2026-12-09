@@ -4,7 +4,7 @@
 # Why GitHub's timer and not Cloudflare's: a Cloudflare timer runs server code, which cannot change the plain files
 # the site is made of; serving the copy from server code would make every visit count against the free plan's
 # 100,000 requests a day. Plain files are free and unlimited, so the copy is built into the site, and each run is
-# 4 requests to Cartola, whatever the number of visitors.
+# 4 requests to Cartola, whatever the number of visitors (and every 6 hours about 41 to ESPN for the club games, CT-17).
 # Needs the repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID and the variable SITE_URL (SETUP.md).
 # Until they exist, this workflow skips the publish step and says so.
 name: Deploy

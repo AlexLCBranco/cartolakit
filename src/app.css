@@ -90,9 +90,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .games-strip__head h2 { margin: 0; }
 .countdown { margin: 0; font-size: 0.85rem; color: var(--accent); font-weight: 600; }
 .games { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.4rem; }
+/* CT-17: tight spacing, so the rest line costs the lists below no room */
 .game {
-  background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 0.3rem 0.4rem;
-  display: flex; flex-direction: column; gap: 0.15rem; font-size: 0.8rem; cursor: pointer; min-width: 0;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 0.2rem 0.4rem;
+  display: flex; flex-direction: column; gap: 0.05rem; font-size: 0.8rem; cursor: pointer; min-width: 0;
 }
 .game:hover, .game:focus-visible { border-color: var(--accent); outline: none; }
 .game--void { opacity: 0.55; border-style: dashed; }
@@ -347,3 +348,28 @@ button.slot__swap { font-size: 0.6rem; padding: 0 0.25rem; line-height: 1.3; mar
 .lineups__count { font-size: 0.8rem; color: var(--muted); margin: 0; }
 .lineups__where { margin: 0.3rem 0 0; font-size: 0.9rem; }
 .chip__where { color: var(--muted); margin-left: 0.4rem; }
+
+/* CT-17: the team window and the rest line on a game's chip */
+button.game__club { font-weight: 700; padding: 0 0.15rem; border: 1px solid transparent; background: none; line-height: 1.2; }
+button.game__club:hover, button.game__club:focus-visible { border-color: var(--accent); }
+.game__rest { color: var(--muted); font-size: 0.62rem; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+button.league__club { font-weight: 700; padding: 0 0.15rem; border: 1px solid transparent; background: none; }
+button.league__club:hover, button.league__club:focus-visible { border-color: var(--accent); }
+.rest { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem; }
+.rest__box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.6rem; }
+.rest__label { color: var(--muted); font-size: 0.78rem; }
+.rest__days { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+.rest__detail { font-size: 0.8rem; line-height: 1.35; }
+.tw-games { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.tw-game { display: grid; grid-template-columns: auto 1fr; gap: 0 0.5rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 0.3rem 0.45rem; font-size: 0.82rem; }
+.tw-game--other { border-left: 3px solid #6c8cd5; }
+.tw-game__when { color: var(--muted); font-size: 0.75rem; }
+.tw-game__comp { color: var(--muted); font-size: 0.75rem; text-align: right; }
+.tw-game__line { grid-column: 1 / -1; display: flex; gap: 0.4rem; align-items: center; }
+.tw-game__score { margin-left: auto; font-weight: 700; }
+.tw-res { font-size: 0.7rem; font-weight: 700; border-radius: 3px; padding: 0 0.3rem; }
+.tw-res--V { background: #183a2a; color: #8be3b0; }
+.tw-res--E { background: #33363c; color: #d0d4da; }
+.tw-res--D { background: #3a1f1f; color: #f0a8a8; }
+.tw-source { color: var(--muted); font-size: 0.75rem; margin: 0.75rem 0 0; }
+.tw-source--old { color: var(--accent); }

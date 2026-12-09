@@ -5,6 +5,8 @@ New entries name their backlog ID (see CLAUDE.md, "Feature backlog, built list a
 
 ## 2026-12-09
 
+- CT-17 — Team window: has this club been playing, and what comes next (v0.14.0)
+  Clicking a club on a game or in the table shows its last five and next three games in every competition and its days of rest before and after this round's game; the same two numbers show small on each game.
 - Notable players keep their Cartola status on their one line, so about 26 still fit (v0.13.1)
 - CT-16 — Stadium and weather on each game (stadium only) (v0.13.0)
   Opening a game (or its box) says where it is played, "No Maracanã"; the weather was left out because Open-Meteo's free plan does not allow a site that will earn money (I-7).

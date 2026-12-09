@@ -25,6 +25,7 @@ import { CLOSED_PANEL, PANEL_KEY, PANEL_KEY_LETTER, SidePanel, type Panel } from
 import { addPlayer, changeFormation, newTeam, removeFromTeam, setCaptain, swapPlayer, TEAM_KEY, type Team } from './team';
 import { clubsToCheck, isFlagged, startsFor, STARTS_KEY, swapFor, toggleStart, type Starts } from './starts';
 import { LineupCheck, StartsContext, type StartsView } from './Lineups';
+import { TeamWindow } from './TeamWindow';
 
 type State = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; copy: Copy };
 
@@ -177,6 +178,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
   // CT-15: the user's ticks of who starts, for this round only.
   const [starts, setStarts] = useState<Starts>(() => startsFor(load<Starts | null>(STARTS_KEY, null), copy));
   const [lineupGame, setLineupGame] = useState<Game | null>(null);
+  const [clubWindow, setClubWindow] = useState<number | null>(null);
   const tick = (club: number, id: number) => setStarts((s) => {
     const next = toggleStart(s, club, id);
     save(STARTS_KEY, next);
@@ -202,7 +204,7 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
     <StartsContext.Provider value={startsView}>
     <div className={`board${panel.pinned ? ' board--pinned' : ''}`} data-lit-clubs={[...lit].join(' ')}>
       <header className="top">
-        <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} starts={starts} onLineups={setLineupGame} />
+        <GamesStrip copy={copy} now={now} onPoint={(clubs) => setLit(new Set(clubs))} onPick={(clubs) => openBrowser({ clubs })} starts={starts} onLineups={setLineupGame} onClub={setClubWindow} />
         <button type="button" className="panel-toggle" aria-expanded={panelShown} onClick={togglePanel} title="Abre e fecha a tabela do campeonato (tecla T).">
           {panelShown ? 'Fechar tabela' : 'Tabela'}
         </button>
@@ -250,11 +252,12 @@ export function Board({ copy, now }: { copy: Copy; now: number }) {
         </div>
 
         {panelShown && (
-          <SidePanel copy={copy} panel={panel} onPanel={changePanel} />
+          <SidePanel copy={copy} panel={panel} onPanel={changePanel} onClub={setClubWindow} />
         )}
       </main>
 
       {lineupGame && <LineupCheck copy={copy} game={lineupGame} lists={lists} starts={starts} onTick={tick} onClose={() => setLineupGame(null)} />}
+      {clubWindow !== null && <TeamWindow copy={copy} club={clubWindow} now={now} onClose={() => setClubWindow(null)} />}
 
       <footer className="foot">
         <span>Site não oficial. Não é da Globo nem do Cartola.</span>

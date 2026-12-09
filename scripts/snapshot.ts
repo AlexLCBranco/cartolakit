@@ -1,11 +1,13 @@
 // Writes our copy of Cartola's data to public/data/cartola.json, which the build publishes as a plain file.
 //   npm run snapshot            asks Cartola (4 requests, plus 5 for the last rounds' scores, plus the rounds whose games
-//                               were not all played in the live copy, for the league table); the deploy timer runs this every 3 hours
+//                               were not all played in the live copy, for the league table); the deploy timer runs this every 3 hours.
+//                               Every 6 hours it also asks ESPN for each club's games in every competition (CT-17): about 41 requests
 //   npm run snapshot:fixtures   builds the same file from fixtures/2026 (tests and local runs: no network)
 // If Cartola does not answer, it keeps the copy the live site already has (SITE_URL), with its old time, so the page
 // says the copy is old. With no copy to keep, it fails and nothing is deployed: the live site keeps its last copy.
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { clubGamesDue, espnIds, fixtureClubGames, LAST_YEAR_BELOW, makeClubGames, nextUrl, seasonUrl, teamsUrl, yearInBrazil, type ClubGames, type RawEspnEvent, type RawEspnTeams } from '../src/data/club-games.ts';
 import { makeCopy, COPY_PATH, FIXTURE_COPIED_AT, finishedFromCopy, recentRounds, roundsToAsk, type Copy, type RawCartola, type RawGame, type RawScores } from '../src/data/copy.ts';
 
 const OUT = `public${COPY_PATH}`;
@@ -22,7 +24,8 @@ function fromFixtures(): Copy {
   const status = read('mercado_status.json');
   const scores = recentRounds(status).map((r) => read(`pontuados/${r}.json`) as RawScores);
   const season = roundsToAsk(status.rodada_atual, status.temporada, null).map((r) => read(`partidas/${r}.json`));
-  return makeCopy({ status, market: read('atletas_mercado.json'), games: read(`partidas/${status.rodada_atual}.json`), clubs: read('clubes.json'), scores, season }, FIXTURE_COPIED_AT);
+  const copy = makeCopy({ status, market: read('atletas_mercado.json'), games: read(`partidas/${status.rodada_atual}.json`), clubs: read('clubes.json'), scores, season }, FIXTURE_COPIED_AT);
+  return { ...copy, clubGames: fixtureClubGames(copy.clubs, read, FIXTURE_COPIED_AT) };
 }
 
 /** The copy the live site has now (SITE_URL), or null. */
@@ -66,7 +69,53 @@ async function fromCartola(last: Copy | null): Promise<Copy> {
   } catch (e) {
     console.error(`snapshot: no league table (${(e as Error).message})`);
   }
-  return makeCopy({ status, market, games, clubs, scores, season } as RawCartola, new Date());
+  const copy = makeCopy({ status, market, games, clubs, scores, season } as RawCartola, new Date());
+  return { ...copy, clubGames: await fromEspn(copy, last) };
+}
+
+/** CT-17: each club's games from ESPN, at most every 6 hours; between those runs the live copy's are kept. If ESPN does
+ * not answer, the live copy's games are kept with their old time (the window then says they are old). */
+async function fromEspn(copy: Copy, last: Copy | null): Promise<ClubGames | null> {
+  const kept = last?.clubGames ?? null;
+  if (!clubGamesDue(kept, Date.now())) {
+    console.log(`snapshot: club games kept from the live copy (${kept?.copiedAt})`);
+    return kept;
+  }
+  let requests = 0;
+  const get = async (url: string) => {
+    requests++;
+    const r = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(30_000) });
+    if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+    return r.json();
+  };
+  const at = new Date();
+  let teams: RawEspnTeams | null = null;
+  try {
+    teams = (await get(teamsUrl)) as RawEspnTeams;
+  } catch (e) {
+    console.error(`snapshot: no ESPN team list, using the fixed list only (${(e as Error).message})`);
+  }
+  const ids = espnIds(copy.clubs, teams);
+  const year = yearInBrazil(at);
+  const feeds = new Map<number, RawEspnEvent[] | null>();
+  for (const [club, espn] of ids) { // one club at a time: 2 or 3 requests each
+    try {
+      const events = async (url: string) => ((await get(url)) as { events?: RawEspnEvent[] }).events ?? [];
+      const [season, next] = await Promise.all([events(seasonUrl(espn, year)), events(nextUrl(espn))]);
+      const played = season.filter((e) => e.competitions[0]?.status?.type?.completed).length;
+      const before = played < LAST_YEAR_BELOW ? await events(seasonUrl(espn, year - 1)) : [];
+      feeds.set(club, [...before, ...season, ...next]);
+    } catch (e) {
+      console.error(`snapshot: no games for club ${club} (${(e as Error).message})`);
+      feeds.set(club, null);
+    }
+  }
+  console.log(`snapshot: ${requests} requests to ESPN for the club games`);
+  if (![...feeds.values()].some(Boolean)) {
+    console.error('snapshot: ESPN did not answer; keeping the live copy\'s club games');
+    return kept;
+  }
+  return makeClubGames(ids, new Map(Object.values(copy.clubs).map((c) => [c.id, c.abbr])), feeds, at);
 }
 
 if (process.argv.includes('--fixtures')) save(fromFixtures());

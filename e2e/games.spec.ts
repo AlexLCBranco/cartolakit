@@ -49,3 +49,21 @@ test('CT-15: a game opens the lineup check: X links in a new tab, a tick flags t
   await expect(page.getByTestId('not-starting')).toHaveCount(1);
   await expect(page.locator(`[data-player="${first}"] [data-testid="not-starting"]`)).toHaveCount(0);
 });
+
+test('CT-17: a club on a game opens its window: rest days, last five and next three in every competition', async ({ page }) => {
+  await page.route(/^(?!http:\/\/localhost:4191\/)/, (route) => route.abort());
+  await page.clock.setFixedTime(close - 60 * 60 * 1000);
+  await page.goto('/');
+  const fla = page.getByTestId('game').filter({ hasText: /^FLA/ });
+  await expect(fla.getByTestId('rest-line')).toHaveText('FLA 3d → 42d · CHA 8d → –');
+  await fla.getByRole('button', { name: 'FLA', exact: true }).click();
+  const win = page.getByTestId('team-window');
+  await expect(win.getByTestId('rest-before')).toContainText('3 dias');
+  await expect(win.getByTestId('rest-after')).toContainText('42 dias');
+  await expect(win.getByTestId('last-games').getByTestId('tw-game')).toHaveCount(5);
+  await expect(win.getByTestId('next-games').getByTestId('tw-game')).toHaveCount(3);
+  await expect(win.locator('[data-comp="Campeonato Carioca"]')).toHaveCount(2);
+  await expect(page.getByRole('region', { name: 'Todos os jogadores' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(win).toHaveCount(0);
+});

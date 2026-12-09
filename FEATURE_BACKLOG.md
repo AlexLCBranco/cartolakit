@@ -34,17 +34,6 @@ From the owner, 2026-12-09: "i had a rl power rankings to decide how to use that
 - Any position is allowed.
 - Tests: usable / not usable follows the team; the same card edited in one list changes in the other.
 
-### CT-17 — Team window: has this club been playing, and what comes next
-**In short:** Clicking a club shows its last and next games in every competition, with how many days of rest it has.
-**Batch:** E
-
-From the owner, 2026-12-09: "now i would have team windows like the footykit thing on every game"; asked what he looked at: "if the team played who they played what league did they play stuff like that".
-- Read footykit's team window first and match its look where it fits.
-- Last five games: date, opponent, competition, score, home or away. Next three games, also in every competition.
-- Two numbers on top, plain facts with no prediction: days since the last game, days from this round's game to the next one. The same two numbers show small on the game's chip (CT-4).
-- Cartola only knows the Brasileirão: this needs the source CT-1 found for all competitions. If `DATA.md` says there is none that is free, do not build: add a `Blocked:` line with the question for the owner.
-- Tests: rest days from the fixtures; a midweek cup game shows between two league games.
-
 ### CT-18 — The round is frozen when the market closes
 **In short:** When the market closes, your rankings, notable players, trust marks, Pre notes and team for that round are saved as they were and can no longer be changed.
 **Batch:** F
